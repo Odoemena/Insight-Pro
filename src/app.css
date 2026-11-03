@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Taken from the InsightPro logo guide: navy, gold and the soft off-white behind them */
+  --color-navy: #101b37;
+  --color-navy-soft: #1b2a52;
+  --color-navy-deep: #0a1228;
+  --color-gold: #d2a15f;
+  --color-gold-deep: #8e6428;
+  --color-gold-soft: #ecd6b3;
+  --color-cream: #fcf8f5;
+  --color-paper: #f6efe5;
+  --color-sand: #eee4d5;
+  --color-line: #e3d7c5;
+  --color-ink: #101b37;
+  --color-text: #434a5e;
+  --color-muted: #7b8091;
+  --color-ok: #2f7d5b;
+  --color-danger: #b3402a;
+
+  /* Loaded by next/font in app/layout.tsx, which also sizes the fallback fonts to match */
+  --font-display: var(--font-dm-serif), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-cream font-sans text-text antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Tailwind v4 no longer gives buttons a pointer cursor, so restore it for everything clickable */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    @apply bg-navy text-cream;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-deep);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus-visible {
+    @apply not-sr-only fixed top-3 left-3 z-[100] rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-cream;
+  }
+
+  .eyebrow {
+    @apply font-sans text-[0.72rem] font-bold tracking-[0.26em] text-gold-deep uppercase;
+  }
+
+  /* The doorway arch from the logo: a full semicircle on top, square at the base */
+  .arch {
+    border-radius: 9999px 9999px 0 0;
+  }
+  .arch-soft {
+    border-radius: 9999px 9999px 18px 18px / 9999px 9999px 18px 18px;
+  }
+
+  /* Fine line drawing of arched doorways, used behind page openings */
+  .backdrop-arches {
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgb(252 248 245 / 0) 0%, var(--color-cream) 72%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='220' viewBox='0 0 180 220'%3E%3Cg fill='none' stroke='%23101b37' stroke-opacity='.055' stroke-width='1'%3E%3Cpath d='M25 220V95a65 65 0 0 1 130 0v125'/%3E%3Cpath d='M43 220V99a47 47 0 0 1 94 0v121'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 180px 220px;
+  }
+
+  /* The same drawing in gold, for navy panels */
+  .texture-arches-gold {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='220' viewBox='0 0 180 220'%3E%3Cg fill='none' stroke='%23d2a15f' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M25 220V95a65 65 0 0 1 130 0v125'/%3E%3Cpath d='M43 220V99a47 47 0 0 1 94 0v121'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 180px 220px;
+  }
+
+  /* Hide the scrollbar on sideways-scrolling rows while keeping them scrollable */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The map tiles are tinted towards the brand's warm off-white */
+.stay-map .leaflet-tile-pane {
+  filter: grayscale(0.85) sepia(0.18) brightness(1.04) contrast(0.94);
+}
+.stay-map .leaflet-control-attribution {
+  @apply bg-cream/85 text-[10px];
+}
+.stay-map .leaflet-container {
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in 0.7s var(--ease-soft) both;
+}

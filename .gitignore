@@ -1,0 +1,11 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+
+# Original photos and source files from the client; the site uses the web versions in public/
+photos/
+
+.vercel
+supabase/.temp
