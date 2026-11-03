@@ -8,7 +8,7 @@ import { Container } from '../components/ui/Container'
 import { PhotoFrame } from '../components/ui/PhotoFrame'
 import { faqs } from '../content/pages'
 import { nearby, site } from '../content/site'
-import { findStay, overallRating, stays } from '../content/stays'
+import { overallRating, stays } from '../content/stays'
 
 const steps = [
   { icon: CalendarDays, title: 'Choose your dates', body: 'Enter check-in, check-out and guests above. Every apartment shows whether it is free and the full price.' },
@@ -23,8 +23,16 @@ const reasons = [
   { icon: Headset, title: 'Talk to us directly', body: 'Questions before or during your stay go straight to the people who look after your apartment.' },
 ]
 
+// Hero photo: Unsplash (photographer Deborah Cortelazzi), free to use under the Unsplash License
+const heroPhoto = {
+  src: '/hero/living@1920.webp',
+  srcSet: [828, 1280, 1920, 2560].map((w) => `/hero/living@${w}.webp ${w}w`).join(', '),
+  width: 2600,
+  height: 1734,
+  alt: 'Bright open-plan apartment with a kitchen, dining table and red armchair',
+}
+
 export default function Home() {
-  const loft = findStay('the-loft')!
 
   return (
     <>
@@ -32,9 +40,11 @@ export default function Home() {
       <section className="px-3 pt-3 sm:px-5">
         <div className="relative overflow-hidden rounded-3xl bg-navy">
           <div className="absolute inset-0">
-            <PhotoFrame photo={loft.gallery[2]} eager sizes="100vw" className="object-[50%_60%] opacity-90" />
+            <PhotoFrame photo={heroPhoto} eager sizes="100vw" className="object-[50%_55%]" />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-navy/20" />
+          {/* Shade only behind the text and search, so the room itself stays bright */}
+          <div className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/45 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-navy/75 to-transparent" />
           <Container className="relative flex min-h-[560px] flex-col justify-end pt-24 pb-8 sm:min-h-[600px] sm:pb-10">
             <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur">
               <MapPin className="h-4 w-4 text-gold" /> {site.area}, {site.city}
