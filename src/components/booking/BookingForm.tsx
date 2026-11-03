@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Link from 'next/link'
-import { CalendarDays, Lock, Users } from 'lucide-react'
+import { CalendarCheck, CalendarDays, Lock, Users } from 'lucide-react'
 import { site } from '../../content/site'
-import { formatMoney, quote, rangeProblem } from '../../lib/booking'
+import { formatMoney, freeCancellationUntil, quote, rangeProblem } from '../../lib/booking'
 import { formatDate } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { ISODate, Stay } from '../../types'
@@ -38,6 +38,7 @@ type Props = { stay: Stay; checkIn: ISODate; checkOut: ISODate; guests: number }
 export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
   const problem = rangeProblem(stay, checkIn, checkOut)
   const q = quote(stay, checkIn, checkOut)
+  const freeUntil = freeCancellationUntil(checkIn)
   const [preview, setPreview] = useState(false)
   const {
     register,
@@ -56,18 +57,18 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
     setPreview(true)
   })
 
-  const field = 'w-full rounded-2xl border border-line bg-white px-4 py-3 text-ink outline-none transition-colors placeholder:text-muted focus:border-navy'
-  const label = 'mb-1.5 block text-sm font-semibold text-ink'
+  const field = 'h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
+  const label = 'mb-1.5 block text-sm font-bold text-ink'
   const err = (m?: string) => m && <p className="mt-1.5 text-sm text-danger">{m}</p>
 
   const editLink = `/stays/${stay.slug}${searchString({ checkIn, checkOut, guests })}#availability`
 
   if (problem) {
     return (
-      <div className="mx-auto max-w-xl rounded-[28px] border border-line bg-white p-8 text-center">
-        <p className="font-display text-3xl text-ink">Those dates do not work</p>
+      <div className="mx-auto max-w-xl rounded-2xl border border-line bg-white p-8 text-center">
+        <p className="text-xl font-extrabold text-ink">Those dates do not work</p>
         <p className="mt-3 text-text">{problem}</p>
-        <Link href={editLink} className="mt-6 inline-block rounded-full bg-navy px-6 py-3 font-semibold text-cream">
+        <Link href={editLink} className="mt-6 inline-flex h-12 items-center rounded-xl bg-gold px-6 font-extrabold text-navy">
           Choose other dates
         </Link>
       </div>
@@ -75,10 +76,10 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-12 lg:grid-cols-[1fr_420px] lg:gap-16">
-      <div className="space-y-12">
-        <section>
-          <h2 className="font-display text-3xl text-ink">Your details</h2>
+    <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_400px] lg:items-start">
+      <div className="space-y-6">
+        <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+          <h2 className="text-xl font-extrabold">Who is staying?</h2>
           <p className="mt-2 text-text">We use these to confirm your booking and send your arrival guide.</p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <div>
@@ -123,13 +124,13 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
               <label htmlFor="message" className={label}>
                 Anything we should know? <span className="font-normal text-muted">(optional)</span>
               </label>
-              <textarea id="message" rows={3} {...register('message')} placeholder="Early check-in, travel cot, a pet coming along…" className={field} />
+              <textarea id="message" rows={3} {...register('message')} placeholder="Early check-in, travel cot, a pet coming along…" className={`${field} h-auto py-3`} />
             </div>
           </div>
         </section>
 
-        <section>
-          <h2 className="font-display text-3xl text-ink">How would you like to pay?</h2>
+        <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+          <h2 className="text-xl font-extrabold">How would you like to pay?</h2>
           <div className="mt-6 grid gap-4">
             <PayOption value="full" register={register} checked={payment === 'full'} title="Pay in full" amount={formatMoney(q.total)} note="Nothing more to pay." />
             {q.depositAllowed ? (
@@ -142,14 +143,14 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
                 note={`The balance of ${formatMoney(q.total - q.deposit)} is taken automatically on ${formatDate(q.balanceDue, 'long')}.`}
               />
             ) : (
-              <p className="rounded-2xl bg-paper px-5 py-4 text-sm text-text">
+              <p className="rounded-xl bg-surface px-4 py-3 text-sm text-text">
                 As your stay is less than {site.balanceDaysBefore} days away, it is paid in full when you book.
               </p>
             )}
           </div>
         </section>
 
-        <section className="space-y-4">
+        <section className="space-y-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <label className="flex items-start gap-3 leading-relaxed text-text">
             <input type="checkbox" {...register('terms')} className="mt-1 h-4 w-4 shrink-0 accent-navy" />
             <span>
@@ -179,13 +180,13 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-navy px-8 py-4 text-base font-semibold text-cream transition-all duration-300 hover:-translate-y-0.5 hover:bg-navy-soft disabled:opacity-60 sm:w-auto"
+            className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gold px-8 text-base font-extrabold text-navy transition-colors hover:bg-gold-hover disabled:opacity-60"
           >
-            <Lock className="h-4 w-4" /> Continue to payment · {formatMoney(payNow)}
+            <Lock className="h-4 w-4" /> Continue to secure payment · {formatMoney(payNow)}
           </button>
-          <p className="mt-3 text-sm text-muted">You will pay on Stripe’s secure page. Your dates are held for you while you pay.</p>
+          <p className="mt-3 text-center text-sm text-muted">Next you pay on Stripe’s secure page. Your dates are held for you while you pay.</p>
           {preview && (
-            <p role="status" className="mt-5 rounded-2xl border border-gold/50 bg-gold-soft/30 px-5 py-4 text-sm text-ink">
+            <p role="status" className="mt-4 rounded-xl border border-gold bg-gold-tint px-4 py-3 text-sm text-ink">
               Preview: online payment is connected in the next stage. Your details are valid and nothing has been charged.
             </p>
           )}
@@ -193,14 +194,13 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
       </div>
 
       <aside>
-        <div className="rounded-[28px] border border-line bg-white p-6 lg:sticky lg:top-[104px]">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-[88px]">
           <div className="flex gap-4">
-            <div className="arch h-28 w-24 shrink-0 overflow-hidden">
+            <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl">
               <PhotoFrame photo={stay.cover} sizes="96px" />
             </div>
             <div>
-              <p className="eyebrow">{stay.area.split(',')[0]}</p>
-              <p className="mt-1 font-display text-2xl text-ink">{stay.name}</p>
+              <p className="text-lg font-extrabold text-ink">{stay.name}</p>
               <p className="text-sm text-muted">{stay.tagline}</p>
             </div>
           </div>
@@ -224,13 +224,21 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
                 {guests} {guests === 1 ? 'guest' : 'guests'}
               </dd>
             </div>
-            <Link href={editLink} className="inline-block font-semibold text-ink underline underline-offset-4">
-              Change
+            <Link href={editLink} className="inline-block font-bold text-ink underline underline-offset-4">
+              Change dates or guests
             </Link>
           </dl>
+          {freeUntil && (
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-ok-tint px-3 py-2.5 text-sm text-ok">
+              <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                <b>Free cancellation</b> until {formatDate(freeUntil, 'medium')}
+              </span>
+            </p>
+          )}
           <PriceBreakdown q={q} className="mt-5" />
           {payment === 'deposit' && q.depositAllowed && (
-            <div className="mt-4 space-y-1.5 rounded-2xl bg-paper px-4 py-3 text-sm">
+            <div className="mt-4 space-y-1.5 rounded-xl bg-surface px-4 py-3 text-sm">
               <p className="flex justify-between font-semibold text-ink">
                 <span>Due today</span> <span>{formatMoney(q.deposit)}</span>
               </p>
@@ -261,7 +269,7 @@ function PayOption({
   note: string
 }) {
   return (
-    <label className={`flex items-start gap-4 rounded-2xl border bg-white px-5 py-4 transition-colors ${checked ? 'border-navy ring-1 ring-navy' : 'border-line hover:border-navy/40'}`}>
+    <label className={`flex items-start gap-4 rounded-xl border bg-white px-4 py-4 transition-colors ${checked ? 'border-ink ring-1 ring-ink' : 'border-line-strong hover:border-ink'}`}>
       <input type="radio" value={value} {...register('payment')} className="mt-1.5 h-4 w-4 accent-navy" />
       <span className="flex-1">
         <span className="flex justify-between gap-4 font-semibold text-ink">

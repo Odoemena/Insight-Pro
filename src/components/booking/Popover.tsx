@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
-import { useScrollLock } from '../../lib/smoothScroll'
+import { useScrollLock } from '../../lib/scrollLock'
 
 type Props = {
   open: boolean
@@ -59,21 +59,21 @@ export function Popover({ open, onClose, anchor, title, children, align = 'left'
       {open &&
         (sheet ? (
           <motion.div key="sheet" className="fixed inset-0 z-[80]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" />
+            <div className="absolute inset-0 bg-navy/40" />
             <motion.div
               ref={panel}
               role="dialog"
               aria-label={title}
               data-lenis-prevent
-              className="absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto rounded-t-[28px] bg-cream px-5 pt-4 pb-8 shadow-2xl"
+              className="absolute inset-x-0 bottom-0 max-h-[92vh] overflow-y-auto rounded-t-2xl bg-white px-5 pt-4 pb-6 shadow-2xl"
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="mb-4 flex items-center justify-between">
-                <p className="font-display text-2xl text-ink">{title}</p>
-                <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-ink">
+                <p className="text-lg font-bold text-ink">{title}</p>
+                <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -86,7 +86,7 @@ export function Popover({ open, onClose, anchor, title, children, align = 'left'
             ref={panel}
             role="dialog"
             aria-label={title}
-            className={`absolute z-[70] ${above ? 'bottom-full mb-3' : 'top-full mt-3'} ${place} rounded-[24px] border border-line bg-cream p-5 shadow-[0_30px_60px_-30px_rgb(16_27_55/0.45)] ${className}`}
+            className={`absolute z-[70] ${above ? 'bottom-full mb-3' : 'top-full mt-3'} ${place} rounded-2xl border border-line bg-white p-5 shadow-[0_20px_50px_-20px_rgb(16_27_55/0.35)] ${className}`}
             initial={{ opacity: 0, y: above ? 8 : -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: above ? 8 : -8 }}

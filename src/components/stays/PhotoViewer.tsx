@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useScrollLock } from '../../lib/smoothScroll'
+import { useScrollLock } from '../../lib/scrollLock'
 import type { Photo } from '../../types'
 import { PhotoFrame } from '../ui/PhotoFrame'
 
@@ -57,19 +57,19 @@ function Viewer({ title, photos, start, onClose }: { title: string; photos: Phot
       role="dialog"
       aria-modal="true"
       aria-label={`${title} photos`}
-      className="fixed inset-0 z-[90] flex flex-col bg-navy-deep/97 text-cream"
+      className="fixed inset-0 z-[90] flex flex-col bg-black/95 text-white"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
       <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-        <p className="font-display text-xl">{title}</p>
+        <p className="font-bold">{title}</p>
         <div className="flex items-center gap-4">
-          <span className="text-sm font-semibold tracking-widest text-cream/70 tabular-nums">
+          <span className="text-sm font-semibold tracking-widest text-white/70 tabular-nums">
             {index + 1} / {count}
           </span>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close photos" className="flex h-11 w-11 items-center justify-center rounded-full bg-cream/10 hover:bg-cream/20">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close photos" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -90,15 +90,15 @@ function Viewer({ title, photos, start, onClose }: { title: string; photos: Phot
             <PhotoFrame photo={photos[index]} eager fit="contain" sizes="100vw" className="bg-transparent" />
           </motion.div>
         </AnimatePresence>
-        <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute top-1/2 left-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-navy sm:flex">
+        <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute top-1/2 left-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink sm:flex">
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute top-1/2 right-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-navy sm:flex">
+        <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute top-1/2 right-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink sm:flex">
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
-      <p className="px-4 pt-3 text-center text-sm text-cream/70">{photos[index].alt}</p>
+      <p className="px-4 pt-3 text-center text-sm text-white/70">{photos[index].alt}</p>
       <div ref={strip} className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-3 pb-4 sm:justify-center" data-lenis-prevent>
         {photos.map((p, i) => (
           <button
@@ -107,7 +107,7 @@ function Viewer({ title, photos, start, onClose }: { title: string; photos: Phot
             onClick={() => setIndex(i)}
             aria-label={`Photo ${i + 1}`}
             aria-current={i === index}
-            className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg transition ${i === index ? 'ring-2 ring-gold' : 'opacity-50 hover:opacity-90'}`}
+            className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg transition ${i === index ? 'ring-2 ring-white' : 'opacity-50 hover:opacity-90'}`}
           >
             <PhotoFrame photo={{ ...p, alt: '' }} sizes="80px" />
           </button>

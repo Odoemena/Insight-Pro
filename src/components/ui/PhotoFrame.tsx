@@ -27,7 +27,7 @@ export function PhotoFrame({ photo, className = '', eager = false, sizes = '100v
       loading={eager ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : 'auto'}
       decoding="async"
-      className={`h-full w-full bg-sand ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${className}`}
+      className={`h-full w-full bg-surface ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${className}`}
     />
   )
 }

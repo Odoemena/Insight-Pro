@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Bath, BedDouble, Clock, DoorOpen, Star, Users } from 'lucide-react'
+import { Bath, BedDouble, ChevronRight, Clock, DoorOpen, KeyRound, MapPin, Star, Users } from 'lucide-react'
 import { LazyStayMap } from '../../../components/stays/LazyStayMap'
 import { StayCard } from '../../../components/stays/StayCard'
 import { StayDetail } from '../../../components/stays/StayDetail'
@@ -12,6 +12,7 @@ import { nearby, site } from '../../../content/site'
 import { findStay, stays } from '../../../content/stays'
 import { formatMoney, fromPrice } from '../../../lib/booking'
 import { readSearch } from '../../../lib/search'
+import type { AmenityKey } from '../../../types'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -27,12 +28,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!stay) return {}
   return {
     title: `${stay.name}: ${stay.tagline}`,
-    description: `${stay.summary} From ${formatMoney(fromPrice(stay))} a night in ${stay.area}. Book direct with no platform fees.`,
+    description: `${stay.summary} From ${formatMoney(fromPrice(stay))} a night in ${stay.area}. Book direct with no booking fees.`,
     openGraph: { images: [stay.cover.src.replace('@960', '@1200')] },
   }
 }
 
-const SHOWN_AMENITIES = 10
+const TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'amenities', label: 'Amenities' },
+  { id: 'availability', label: 'Availability' },
+  { id: 'location', label: 'Location' },
+  { id: 'reviews', label: 'Reviews' },
+  { id: 'rules', label: 'House rules' },
+]
+
+const SHOWN_AMENITIES = 12
 
 export default async function StayPage({ params, searchParams }: Props) {
   const stay = findStay((await params).slug)
@@ -42,7 +52,7 @@ export default async function StayPage({ params, searchParams }: Props) {
   const others = stays.filter((s) => s.slug !== stay.slug).slice(0, 3)
 
   const facts = [
-    { icon: Users, label: `Sleeps ${stay.guests}` },
+    { icon: Users, label: `${stay.guests} guests` },
     { icon: DoorOpen, label: `${stay.bedrooms} ${stay.bedrooms === 1 ? 'bedroom' : 'bedrooms'}` },
     { icon: BedDouble, label: `${stay.beds} beds` },
     { icon: Bath, label: `${stay.bathrooms} bathroom` },
@@ -61,11 +71,11 @@ export default async function StayPage({ params, searchParams }: Props) {
     ...(stay.rating && { aggregateRating: { '@type': 'AggregateRating', ratingValue: stay.rating.score, reviewCount: stay.rating.count } }),
   }
 
-  const amenityItem = (key: (typeof stay.amenities)[number]) => {
+  const amenityItem = (key: AmenityKey) => {
     const a = amenities[key]
     return (
       <li key={key} className="flex items-center gap-3 py-2 text-ink">
-        <a.icon className="h-5 w-5 shrink-0 text-gold-deep" strokeWidth={1.6} /> {a.label}
+        <a.icon className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.7} /> {a.label}
       </li>
     )
   }
@@ -73,155 +83,184 @@ export default async function StayPage({ params, searchParams }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Container className="pt-8 pb-10">
-        <Link href={`/stays${query.size ? `?${query}` : ''}`} className="inline-flex items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-ink">
-          <ArrowLeft className="h-4 w-4" /> All apartments
-        </Link>
-        <div className="mt-5 mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">{stay.area}</p>
-            <h1 className="mt-3 font-display text-5xl leading-none text-ink sm:text-6xl">{stay.name}</h1>
-            <p className="mt-3 text-lg text-text">{stay.tagline}</p>
-          </div>
-          {stay.rating && (
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm text-muted">
-              <Star className="h-4 w-4 fill-gold text-gold" />
-              <span className="font-bold text-ink">{stay.rating.score.toFixed(2)}</span> · {stay.rating.count} reviews on {stay.rating.source}
-            </p>
-          )}
+
+      <Container className="pt-5">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted">
+          <Link href="/" className="hover:text-ink hover:underline">
+            Home
+          </Link>
+          <ChevronRight className="h-4 w-4" />
+          <Link href={`/stays${query.size ? `?${query}` : ''}`} className="hover:text-ink hover:underline">
+            Apartments
+          </Link>
+          <ChevronRight className="h-4 w-4" />
+          <span className="font-semibold text-ink">{stay.name}</span>
+        </nav>
+        <div className="mt-3 mb-5">
+          <h1 className="text-3xl font-extrabold sm:text-4xl">
+            {stay.name} <span className="font-semibold text-muted">· {stay.tagline}</span>
+          </h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text">
+            {stay.rating && (
+              <a href="#reviews" className="inline-flex items-center gap-1 font-bold text-ink underline-offset-4 hover:underline">
+                <Star className="h-4 w-4 fill-gold text-gold" /> {stay.rating.score.toFixed(2)} · {stay.rating.count} reviews
+              </a>
+            )}
+            <a href="#location" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+              <MapPin className="h-4 w-4 text-muted" /> {stay.area}
+            </a>
+          </p>
         </div>
-
         <StayGallery stay={stay} />
+      </Container>
 
-        <div className="mt-14">
-          <StayDetail
-            stay={stay}
-            initial={readSearch(query)}
-            after={
-              <>
-                <section className="border-t border-line py-12">
-                  <h2 className="font-display text-3xl text-ink sm:text-4xl">Where you’ll be</h2>
-                  <p className="mt-2 text-text">
-                    {stay.area}. The exact address and directions are sent with your booking confirmation.
-                  </p>
-                  <div className="mt-8 h-[380px] overflow-hidden rounded-[28px] border border-line">
-                    <LazyStayMap stays={[stay]} single />
-                  </div>
-                  <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
-                    {nearby.map((n) => (
-                      <li key={n.name} className="flex justify-between gap-4 border-b border-line py-3 text-sm">
-                        <span className="font-semibold text-ink">{n.name}</span>
-                        <span className="text-muted">{n.time}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+      {/* Section tabs, as on Booking.com: jump straight to what you need */}
+      <div className="sticky top-[68px] z-30 mt-6 border-b border-line bg-white">
+        <Container>
+          <nav aria-label="On this page" className="no-scrollbar flex gap-6 overflow-x-auto">
+            {TABS.map((t) => (
+              <a key={t.id} href={`#${t.id}`} className="shrink-0 border-b-2 border-transparent py-3.5 text-sm font-bold text-muted hover:border-ink hover:text-ink">
+                {t.label}
+              </a>
+            ))}
+          </nav>
+        </Container>
+      </div>
 
-                <section className="border-t border-line py-12">
-                  <h2 className="font-display text-3xl text-ink sm:text-4xl">Things to know</h2>
-                  <div className="mt-8 grid gap-10 sm:grid-cols-3">
+      <Container className="pt-8 pb-24 lg:pb-0">
+        <StayDetail
+          stay={stay}
+          initial={readSearch(query)}
+          after={
+            <>
+              <section id="location" className="scroll-mt-32 border-t border-line py-10">
+                <h2 className="text-2xl font-extrabold">Location</h2>
+                <p className="mt-1 text-text">{stay.area}. The exact address and directions are sent with your booking confirmation.</p>
+                <div className="mt-6 h-[360px] overflow-hidden rounded-2xl border border-line">
+                  <LazyStayMap stays={[stay]} single />
+                </div>
+                <h3 className="mt-6 font-bold">What’s nearby</h3>
+                <ul className="mt-2 grid gap-x-8 sm:grid-cols-2">
+                  {nearby.map((n) => (
+                    <li key={n.name} className="flex justify-between gap-4 border-b border-line py-2.5 text-sm">
+                      <span className="text-ink">{n.name}</span>
+                      <span className="text-muted">{n.time}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section id="reviews" className="scroll-mt-32 border-t border-line py-10">
+                <h2 className="text-2xl font-extrabold">Guest reviews</h2>
+                {stay.rating && (
+                  <div className="mt-5 flex items-center gap-4">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-navy text-2xl font-extrabold text-white">{stay.rating.score.toFixed(1)}</span>
                     <div>
-                      <h3 className="eyebrow">Arriving</h3>
-                      <ul className="mt-4 space-y-2.5 text-text">
-                        <li className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-gold-deep" /> Check-in from {site.checkInFrom}
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-gold-deep" /> Check-out by {site.checkOutBy}
-                        </li>
-                        <li>Self check-in with a door code</li>
-                      </ul>
-                    </div>
-                    <div>
-                      <h3 className="eyebrow">House rules</h3>
-                      <ul className="mt-4 space-y-2.5 text-text">
-                        {stay.houseRules.map((r) => (
-                          <li key={r}>{r}</li>
+                      <p className="flex gap-0.5">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                          <Star key={i} className={`h-4 w-4 ${i < Math.round(stay.rating!.score) ? 'fill-gold text-gold' : 'text-line-strong'}`} />
                         ))}
-                        <li>Up to {stay.guests} guests</li>
-                      </ul>
-                    </div>
-                    <div>
-                      <h3 className="eyebrow">Cancellation</h3>
-                      <p className="mt-4 leading-relaxed text-text">
-                        Free cancellation up to 14 days before check-in.{' '}
-                        <Link href="/policies/cancellation" className="font-semibold text-ink underline underline-offset-4">
-                          Read the policy
-                        </Link>
+                      </p>
+                      <p className="mt-1 text-sm text-text">
+                        {stay.rating.count} reviews on {stay.rating.source}
                       </p>
                     </div>
                   </div>
-                </section>
+                )}
+                <p className="mt-5 max-w-xl rounded-xl bg-surface px-4 py-3 text-sm text-text">
+                  Guests who book direct are invited to rate their stay afterwards. Their reviews will appear here.
+                </p>
+              </section>
 
-                <section className="border-t border-line py-12">
-                  <h2 className="font-display text-3xl text-ink sm:text-4xl">Guest reviews</h2>
-                  {stay.rating && (
-                    <p className="mt-4 flex items-center gap-3 text-lg text-text">
-                      <Star className="h-6 w-6 fill-gold text-gold" />
-                      <span className="font-display text-4xl text-ink">{stay.rating.score.toFixed(2)}</span> from {stay.rating.count} reviews on {stay.rating.source}
-                    </p>
-                  )}
-                  <p className="mt-4 max-w-xl leading-relaxed text-text">
-                    Guests who book direct are invited to leave a review after their stay. Their reviews will appear here.
-                  </p>
-                </section>
-              </>
-            }
-          >
-            <div className="flex flex-wrap gap-3">
+              <section id="rules" className="scroll-mt-32 border-t border-line py-10">
+                <h2 className="text-2xl font-extrabold">House rules and policies</h2>
+                <dl className="mt-6 divide-y divide-line rounded-2xl border border-line">
+                  {[
+                    { icon: Clock, term: 'Check-in', desc: `From ${site.checkInFrom}. Self check-in with a door code.` },
+                    { icon: Clock, term: 'Check-out', desc: `By ${site.checkOutBy}.` },
+                    {
+                      icon: KeyRound,
+                      term: 'Cancellation',
+                      desc: `Free cancellation up to ${site.freeCancellationDays} days before check-in.`,
+                      link: { href: '/policies/cancellation', label: 'Full policy' },
+                    },
+                    { icon: Users, term: 'Guests', desc: `Up to ${stay.guests} guests. Only registered guests may stay overnight.` },
+                    { icon: DoorOpen, term: 'House rules', desc: stay.houseRules.join('. ') + '.', link: { href: '/policies/house-rules', label: 'All house rules' } },
+                  ].map((r) => (
+                    <div key={r.term} className="grid gap-1 px-5 py-4 sm:grid-cols-[180px_1fr]">
+                      <dt className="inline-flex items-center gap-2 font-bold text-ink">
+                        <r.icon className="h-4 w-4 text-muted" /> {r.term}
+                      </dt>
+                      <dd className="text-text">
+                        {r.desc}{' '}
+                        {r.link && (
+                          <Link href={r.link.href} className="font-semibold text-ink underline underline-offset-4">
+                            {r.link.label}
+                          </Link>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            </>
+          }
+        >
+          <section id="overview" className="scroll-mt-32">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-ink">
               {facts.map((f) => (
-                <span key={f.label} className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink">
-                  <f.icon className="h-4 w-4 text-gold-deep" /> {f.label}
-                </span>
+                <li key={f.label} className="inline-flex items-center gap-2 font-semibold">
+                  <f.icon className="h-5 w-5 text-muted" /> {f.label}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              {stay.highlights.map((h) => (
+                <div key={h.title} className="rounded-xl border border-line p-4">
+                  <h3 className="font-bold">{h.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-text">{h.body}</p>
+                </div>
               ))}
             </div>
 
-            <div className="mt-10 space-y-5 text-[1.05rem] leading-relaxed text-text">
+            <div className="mt-8 space-y-4 leading-relaxed text-text">
               {stay.description.map((p) => (
                 <p key={p.slice(0, 24)}>{p}</p>
               ))}
             </div>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
-              {stay.highlights.map((h) => (
-                <div key={h.title} className="arch-soft border border-line bg-paper px-5 pt-8 pb-6">
-                  <h3 className="font-display text-xl text-ink">{h.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-text">{h.body}</p>
-                </div>
-              ))}
-            </div>
-
-            <p className="mt-8 flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-semibold text-muted">Perfect for</span>
+            <p className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-bold text-ink">Great for:</span>
               {stay.perfectFor.map((p) => (
-                <span key={p} className="rounded-full bg-gold-soft/50 px-3 py-1 font-semibold text-gold-deep">
+                <span key={p} className="rounded-full bg-surface px-3 py-1 font-semibold text-ink">
                   {p}
                 </span>
               ))}
             </p>
+          </section>
 
-            <section className="mt-12 border-t border-line pt-12">
-              <h2 className="font-display text-3xl text-ink sm:text-4xl">What this place offers</h2>
-              <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">{stay.amenities.slice(0, SHOWN_AMENITIES).map(amenityItem)}</ul>
-              {stay.amenities.length > SHOWN_AMENITIES && (
-                <details className="group mt-2">
-                  <summary className="inline-flex list-none rounded-full border border-navy/20 px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-navy group-open:hidden [&::-webkit-details-marker]:hidden">
-                    Show all {stay.amenities.length} amenities
-                  </summary>
-                  <ul className="grid gap-x-8 sm:grid-cols-2">{stay.amenities.slice(SHOWN_AMENITIES).map(amenityItem)}</ul>
-                </details>
-              )}
-            </section>
-          </StayDetail>
-        </div>
+          <section id="amenities" className="mt-10 scroll-mt-32 border-t border-line py-10">
+            <h2 className="text-2xl font-extrabold">What this apartment offers</h2>
+            <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">{stay.amenities.slice(0, SHOWN_AMENITIES).map(amenityItem)}</ul>
+            {stay.amenities.length > SHOWN_AMENITIES && (
+              <details className="group mt-3">
+                <summary className="inline-flex h-11 list-none items-center rounded-xl border border-ink px-5 text-sm font-bold text-ink hover:bg-surface group-open:hidden [&::-webkit-details-marker]:hidden">
+                  Show all {stay.amenities.length} amenities
+                </summary>
+                <ul className="grid gap-x-8 sm:grid-cols-2">{stay.amenities.slice(SHOWN_AMENITIES).map(amenityItem)}</ul>
+              </details>
+            )}
+          </section>
+        </StayDetail>
       </Container>
 
-      <section className="bg-paper py-20">
+      <section className="mt-6 border-t border-line bg-surface py-14">
         <Container>
-          <h2 className="font-display text-4xl text-ink">You might also like</h2>
-          <div className="mt-10 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="text-2xl font-extrabold">Other apartments you might like</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((s) => (
-              <StayCard key={s.slug} stay={s} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+              <StayCard key={s.slug} stay={s} query={readSearch(query)} />
             ))}
           </div>
         </Container>

@@ -39,22 +39,22 @@ export function ContactForm() {
 
   if (done) {
     return (
-      <div role="status" className="rounded-[28px] border border-line bg-white p-10 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-navy text-gold">
+      <div role="status" className="rounded-2xl border border-line bg-white p-10 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-navy text-gold">
           <Check className="h-6 w-6" />
         </span>
-        <p className="mt-5 font-display text-3xl text-ink">Thank you</p>
+        <p className="mt-5 text-2xl font-extrabold text-ink">Thank you</p>
         <p className="mt-2 text-text">We have your message and will reply by email as soon as we can.</p>
       </div>
     )
   }
 
-  const field = 'w-full rounded-2xl border border-line bg-white px-4 py-3 text-ink outline-none transition-colors placeholder:text-muted focus:border-navy'
-  const label = 'mb-1.5 block text-sm font-semibold text-ink'
+  const field = 'w-full rounded-xl border border-line-strong bg-white px-4 py-3 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
+  const label = 'mb-1.5 block text-sm font-bold text-ink'
   const err = (m?: string) => m && <p className="mt-1.5 text-sm text-danger">{m}</p>
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5 rounded-[28px] border border-line bg-white p-6 sm:grid-cols-2 sm:p-8">
+    <form onSubmit={onSubmit} noValidate className="grid gap-5 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2 sm:p-6">
       <div>
         <label htmlFor="c-name" className={label}>
           Name
@@ -99,7 +99,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-navy px-7 py-3.5 font-semibold text-cream transition-all duration-300 hover:-translate-y-0.5 hover:bg-navy-soft disabled:opacity-60"
+          className="h-12 rounded-xl bg-navy px-6 font-bold text-white transition-colors hover:bg-navy-soft disabled:opacity-60"
         >
           {isSubmitting ? 'Sending…' : 'Send message'}
         </button>

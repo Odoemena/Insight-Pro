@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { isNightBooked, lastCheckOut } from '../../lib/booking'
-import { daysBetween, formatDate, formatMonth, fromISO, toISO, today } from '../../lib/dates'
+import { isNightBooked, lastCheckOut, nightlyRate } from '../../lib/booking'
+import { daysBetween, formatDate, formatMonth, formatRange, fromISO, toISO, today } from '../../lib/dates'
 import type { ISODate, Stay } from '../../types'
 
 export type Range = { checkIn?: ISODate; checkOut?: ISODate }
@@ -11,13 +11,15 @@ export type Range = { checkIn?: ISODate; checkOut?: ISODate }
 type Props = {
   value: Range
   onChange: (range: Range) => void
-  /** With a stay, its booked nights and minimum stay are respected; without one any dates can be picked */
+  /** With a stay, its booked nights, minimum stay and nightly prices are shown */
   stay?: Stay
   months?: 1 | 2
+  /** Shows a Done button that closes the picker */
+  onDone?: () => void
   className?: string
 }
 
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 /** Days to show for a month, Monday first, with blanks before the 1st */
 function monthGrid(year: number, month: number): (ISODate | null)[] {
@@ -27,7 +29,7 @@ function monthGrid(year: number, month: number): (ISODate | null)[] {
   return [...Array(blanks).fill(null), ...Array.from({ length: days }, (_, i) => toISO(new Date(year, month, i + 1)))]
 }
 
-export function DateRangeCalendar({ value, onChange, stay, months = 2, className = '' }: Props) {
+export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, className = '' }: Props) {
   const now = today()
   const start = fromISO(value.checkIn ?? now)
   const [view, setView] = useState({ y: start.getFullYear(), m: start.getMonth() })
@@ -47,20 +49,29 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, className
     if (canCheckIn(d)) onChange({ checkIn: d, checkOut: undefined })
   }
 
-  const isBeforeView = view.y < new Date().getFullYear() || (view.y === new Date().getFullYear() && view.m <= new Date().getMonth())
+  const thisMonth = new Date()
+  const atStart = view.y === thisMonth.getFullYear() && view.m <= thisMonth.getMonth()
   const shift = (n: number) => setView(({ y, m }) => ({ y: y + Math.floor((m + n) / 12), m: (((m + n) % 12) + 12) % 12 }))
-
   const rangeEnd = checkOut ?? (choosingCheckOut && hover && canCheckOut(hover) ? hover : null)
+
+  const prompt = choosingCheckOut
+    ? `Now select your check-out date${minNights > 1 ? ` (minimum ${minNights} nights)` : ''}`
+    : checkIn && checkOut
+      ? `${daysBetween(checkIn, checkOut)} nights · ${formatRange(checkIn, checkOut)}`
+      : 'Select your check-in date'
 
   return (
     <div className={className}>
+      <p className="mb-4 text-[0.95rem] font-bold text-ink" aria-live="polite">
+        {prompt}
+      </p>
       <div className="relative">
         <button
           type="button"
           onClick={() => shift(-1)}
-          disabled={isBeforeView}
+          disabled={atStart}
           aria-label="Previous month"
-          className="absolute top-0 left-0 flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand disabled:opacity-25"
+          className="absolute top-0 left-0 flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink hover:border-ink disabled:opacity-30 disabled:hover:border-line"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -68,25 +79,25 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, className
           type="button"
           onClick={() => shift(1)}
           aria-label="Next month"
-          className="absolute top-0 right-0 flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand"
+          className="absolute top-0 right-0 flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink hover:border-ink"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
 
-        <div className={`grid gap-8 ${months === 2 ? 'sm:grid-cols-2' : ''}`}>
+        <div className={`grid gap-8 ${months === 2 ? 'md:grid-cols-2' : ''}`}>
           {Array.from({ length: months }, (_, i) => {
             const d = new Date(view.y, view.m + i, 1)
             return (
-              <div key={i} className={i > 0 ? 'hidden sm:block' : ''}>
-                <p className="flex h-9 items-center justify-center font-display text-xl text-ink">{formatMonth(d)}</p>
-                <div className="mt-3 grid grid-cols-7 text-center text-[0.7rem] font-bold tracking-wider text-muted uppercase">
+              <div key={i} className={i > 0 ? 'hidden md:block' : ''}>
+                <p className="flex h-9 items-center justify-center font-bold text-ink">{formatMonth(d)}</p>
+                <div className="mt-3 grid grid-cols-7 text-center text-xs font-semibold text-muted">
                   {WEEKDAYS.map((w) => (
                     <span key={w} className="py-1">
                       {w}
                     </span>
                   ))}
                 </div>
-                <div className="mt-1 grid grid-cols-7" onMouseLeave={() => setHover(null)}>
+                <div className="mt-1 grid grid-cols-7 gap-y-1" onMouseLeave={() => setHover(null)}>
                   {monthGrid(d.getFullYear(), d.getMonth()).map((iso, k) => {
                     if (!iso) return <span key={`b${k}`} />
                     const past = iso < now
@@ -95,36 +106,36 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, className
                     const isStart = iso === checkIn
                     const isEnd = iso === rangeEnd
                     const inRange = !!checkIn && !!rangeEnd && iso > checkIn && iso < rangeEnd
-                    // A check-out on the morning the next guest arrives is fine, even though that night is booked
+                    // Checking out on the morning the next guest arrives is fine, even though that night is booked
                     const checkoutOnly = choosingCheckOut && booked && canCheckOut(iso)
                     const status = past ? 'unavailable' : booked && !checkoutOnly ? 'booked' : checkoutOnly ? 'check-out only' : 'available'
+                    const price = stay && !past && !booked ? nightlyRate(stay, iso) : null
                     return (
-                      <div
+                      <button
                         key={iso}
-                        className={`relative flex h-11 items-center justify-center ${inRange ? 'bg-gold-soft/45' : ''} ${
-                          isStart && rangeEnd ? 'bg-gradient-to-r from-transparent from-50% to-gold-soft/45 to-50%' : ''
-                        } ${isEnd && checkIn ? 'bg-gradient-to-l from-transparent from-50% to-gold-soft/45 to-50%' : ''}`}
-                      >
-                        <button
-                          type="button"
-                          disabled={!selectable}
-                          onClick={() => pick(iso)}
-                          onMouseEnter={() => setHover(iso)}
-                          aria-pressed={isStart || isEnd}
-                          aria-label={`${formatDate(iso, 'long')}, ${status}${isStart ? ', check-in' : ''}${isEnd && checkOut ? ', check-out' : ''}`}
-                          className={`relative flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-colors ${
-                            isStart || isEnd
-                              ? 'bg-navy font-bold text-cream'
+                        type="button"
+                        disabled={!selectable}
+                        onClick={() => pick(iso)}
+                        onMouseEnter={() => setHover(iso)}
+                        aria-pressed={isStart || isEnd}
+                        aria-label={`${formatDate(iso, 'long')}, ${status}${price ? `, £${price} a night` : ''}${isStart ? ', check-in' : ''}${isEnd && checkOut ? ', check-out' : ''}`}
+                        className={`flex flex-col items-center justify-center rounded-lg tabular-nums transition-colors ${stay ? 'h-12' : 'h-10'} ${
+                          isStart || isEnd
+                            ? 'bg-navy text-white'
+                            : inRange
+                              ? 'bg-gold-tint text-ink'
                               : selectable
-                                ? 'font-semibold text-ink hover:ring-2 hover:ring-navy'
+                                ? 'text-ink hover:bg-surface hover:ring-1 hover:ring-ink'
                                 : booked && !past
-                                  ? 'text-muted/60 line-through decoration-muted/50'
+                                  ? 'bg-[repeating-linear-gradient(135deg,transparent_0_5px,#ececE6_5px_6px)] text-muted/70 line-through'
                                   : 'text-muted/40'
-                          }`}
-                        >
-                          {fromISO(iso).getDate()}
-                        </button>
-                      </div>
+                        }`}
+                      >
+                        <span className="text-sm font-semibold">{fromISO(iso).getDate()}</span>
+                        {price !== null && (selectable || inRange || isStart) && (
+                          <span className={`text-[0.62rem] leading-tight ${isStart || isEnd ? 'text-white/80' : 'text-muted'}`}>£{price}</span>
+                        )}
+                      </button>
                     )
                   })}
                 </div>
@@ -134,25 +145,29 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, className
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
-        <p className="text-muted">
-          {choosingCheckOut
-            ? minNights > 1
-              ? `Now choose check-out (minimum ${minNights} nights)`
-              : 'Now choose check-out'
-            : checkIn && checkOut
-              ? `${daysBetween(checkIn, checkOut)} nights`
-              : 'Choose your check-in date'}
-        </p>
-        <div className="flex items-center gap-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+        <div className="flex items-center gap-4 text-muted">
           {stay && (
-            <span className="inline-flex items-center gap-2 text-muted">
-              <span className="text-xs line-through">14</span> Booked
-            </span>
+            <>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3.5 w-3.5 rounded bg-[repeating-linear-gradient(135deg,transparent_0_3px,#cfcfc6_3px_4px)] ring-1 ring-line" /> Booked
+              </span>
+              <span>Prices per night</span>
+            </>
           )}
-          {(checkIn || checkOut) && (
-            <button type="button" onClick={() => onChange({})} className="font-semibold text-ink underline underline-offset-4 hover:text-gold-deep">
-              Clear dates
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onChange({})}
+            disabled={!checkIn}
+            className="h-10 rounded-lg px-3 font-bold text-ink underline underline-offset-4 disabled:no-underline disabled:opacity-40"
+          >
+            Clear dates
+          </button>
+          {onDone && (
+            <button type="button" onClick={onDone} className="h-10 rounded-lg bg-navy px-5 font-bold text-white hover:bg-navy-soft">
+              Done
             </button>
           )}
         </div>

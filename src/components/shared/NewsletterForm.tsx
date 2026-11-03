@@ -44,18 +44,14 @@ export function NewsletterForm({ tone = 'dark' }: Props) {
 
   if (done) {
     return (
-      <p role="status" className={`flex items-center gap-3 rounded-2xl px-5 py-4 ${light ? 'bg-cream/10 text-cream' : 'bg-white text-ink'}`}>
+      <p role="status" className={`flex items-center gap-3 rounded-xl px-5 py-4 ${light ? 'bg-white/10 text-white' : 'bg-white text-ink'}`}>
         <Check className="h-5 w-5 shrink-0 text-gold" /> Thank you, you are on the list. Look out for our next offer.
       </p>
     )
   }
 
-  const field = `w-full rounded-full border px-5 py-3 text-[0.95rem] outline-none transition-colors ${
-    light
-      ? 'border-cream/25 bg-cream/[0.06] text-cream placeholder:text-cream/50 focus:border-gold'
-      : 'border-line bg-white text-ink placeholder:text-muted focus:border-navy'
-  }`
-  const error = `mt-1.5 pl-5 text-sm ${light ? 'text-gold-soft' : 'text-danger'}`
+  const field = 'h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
+  const error = `mt-1.5 text-sm ${light ? 'text-gold' : 'text-danger'}`
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-3">
@@ -75,7 +71,7 @@ export function NewsletterForm({ tone = 'dark' }: Props) {
           {errors.email && <p className={error}>{errors.email.message}</p>}
         </div>
       </div>
-      <label className={`flex items-start gap-3 text-sm leading-relaxed ${light ? 'text-cream/75' : 'text-text'}`}>
+      <label className={`flex items-start gap-3 text-sm leading-relaxed ${light ? 'text-white/75' : 'text-text'}`}>
         <input type="checkbox" {...register('consent')} className="mt-1 h-4 w-4 shrink-0 accent-gold" />
         <span>
           Yes, email me offers and news from InsightPro. You can unsubscribe at any time. See our{' '}
@@ -90,9 +86,7 @@ export function NewsletterForm({ tone = 'dark' }: Props) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className={`rounded-full px-6 py-3 text-[0.95rem] font-semibold transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60 ${
-          light ? 'bg-gold text-navy hover:bg-[#dcb072]' : 'bg-navy text-cream hover:bg-navy-soft'
-        }`}
+        className="h-12 rounded-xl bg-navy px-6 font-bold text-white transition-colors hover:bg-navy-soft disabled:opacity-60"
       >
         {isSubmitting ? 'Signing you up…' : 'Sign me up'}
       </button>

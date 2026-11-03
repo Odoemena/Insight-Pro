@@ -23,7 +23,9 @@ function photo(slug: string, n: string, alt: string): Photo {
   }
 }
 
-const gallery = (slug: string, items: [string, string][]) => items.map(([n, alt]) => photo(slug, n, alt))
+/** The photos in order; `lead` moves a mix of rooms to the front, since the first five fill the photo grid */
+const gallery = (slug: string, items: [string, string][], lead: string[] = []) =>
+  [...lead.map((n) => items.find(([m]) => m === n)!), ...items.filter(([m]) => !lead.includes(m))].map(([n, alt]) => photo(slug, n, alt))
 
 /*
  * Booked nights for the preview, so the calendars show how taken dates look.
@@ -105,7 +107,7 @@ export const stays: Stay[] = [
       ['36', 'Basin and round mirror'],
       ['39', 'Shower with toiletries'],
       ['41', 'Entrance hall'],
-    ]),
+    ], ['02', '05', '17', '13', '33']),
     booked: sampleBooked.loft,
   },
   {
@@ -158,7 +160,7 @@ export const stays: Stay[] = [
       ['17', 'Hallway'],
       ['12', 'The building from the street'],
       ['19', 'The street in the Jewellery Quarter'],
-    ]),
+    ], ['01', '09', '03', '04', '08']),
     booked: sampleBooked.quarter,
   },
   {
@@ -209,7 +211,7 @@ export const stays: Stay[] = [
       ['16', 'Hallway with framed prints'],
       ['13', 'The building from the street'],
       ['21', 'Framed Branston Street sign'],
-    ]),
+    ], ['02', '03', '07', '11', '08']),
     booked: sampleBooked.terracotta,
   },
   {
@@ -258,7 +260,7 @@ export const stays: Stay[] = [
       ['14', 'Shower room'],
       ['12', 'Walk-in shower'],
       ['17', 'Bedside table with a lamp'],
-    ]),
+    ], ['01', '02', '03', '07', '14']),
     booked: sampleBooked.residence,
   },
 ]

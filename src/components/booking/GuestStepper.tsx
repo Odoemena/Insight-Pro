@@ -9,11 +9,11 @@ type Props = {
 
 export function GuestStepper({ value, onChange, max, min = 1 }: Props) {
   const btn =
-    'flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-navy disabled:opacity-30 disabled:hover:border-line'
+    'flex h-10 w-10 items-center justify-center rounded-lg border border-line-strong text-ink transition-colors hover:border-ink disabled:opacity-30 disabled:hover:border-line'
   return (
     <div className="flex items-center justify-between gap-6">
       <div>
-        <p className="font-semibold text-ink">Guests</p>
+        <p className="font-bold text-ink">Guests</p>
         <p className="text-sm text-muted">Adults and children</p>
       </div>
       <div className="flex items-center gap-4">

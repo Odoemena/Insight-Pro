@@ -24,17 +24,19 @@ export const site = {
   depositShare: 0.3,
   /** The balance is taken this many days before arrival. TODO: confirm with InsightPro. */
   balanceDaysBefore: 14,
+  /** Full refund if cancelled at least this many days before check-in. TODO: confirm with InsightPro. */
+  freeCancellationDays: 14,
   year: new Date().getFullYear(),
 }
 
 export const navLinks: NavLink[] = [
-  { label: 'Home', to: '/' },
-  { label: 'Stays', to: '/stays' },
+  { label: 'Apartments', to: '/stays' },
   { label: 'About', to: '/about' },
   { label: 'FAQs', to: '/faqs' },
+  { label: 'Contact', to: '/contact' },
 ]
 
-export const footerLinks: NavLink[] = [...navLinks, { label: 'Contact', to: '/contact' }]
+export const footerLinks: NavLink[] = [{ label: 'Home', to: '/' }, ...navLinks]
 
 export const policyLinks: NavLink[] = [
   { label: 'Booking terms', to: '/policies/terms' },

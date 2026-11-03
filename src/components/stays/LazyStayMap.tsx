@@ -20,7 +20,7 @@ export function LazyStayMap(props: StayMapProps) {
   }, [near])
 
   return (
-    <div ref={box} className={`h-full w-full bg-sand ${props.className ?? ''}`}>
+    <div ref={box} className={`h-full w-full bg-surface ${props.className ?? ''}`}>
       {near && <StayMap {...props} />}
     </div>
   )

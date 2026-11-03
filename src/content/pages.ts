@@ -140,8 +140,8 @@ export const policies: Record<string, PolicyDoc> = {
       {
         heading: 'Cancelling your booking',
         body: [
-          'Free cancellation up to 14 days before check-in: you receive a full refund.',
-          'Between 14 and 7 days before check-in: you receive a 50% refund.',
+          `Free cancellation up to ${site.freeCancellationDays} days before check-in: you receive a full refund.`,
+          `Between ${site.freeCancellationDays} and 7 days before check-in: you receive a 50% refund.`,
           'Within 7 days of check-in: the booking is non-refundable.',
           'The cleaning fee is refunded in full for any cancellation before check-in.',
         ],

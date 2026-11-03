@@ -1,52 +1,58 @@
 import type { Metadata } from 'next'
-import { ArrowRight } from 'lucide-react'
-import { PageHero } from '../../components/shared/PageHero'
+import { ArrowRight, Headset, KeyRound, ReceiptPoundSterling, Sparkles } from 'lucide-react'
+import { PageHeader } from '../../components/shared/PageHeader'
 import { ButtonLink } from '../../components/ui/Button'
 import { Container } from '../../components/ui/Container'
 import { PhotoFrame } from '../../components/ui/PhotoFrame'
-import { Reveal } from '../../components/ui/Reveal'
 import { about } from '../../content/pages'
 import { findStay } from '../../content/stays'
 
 export const metadata: Metadata = {
   title: 'About us',
-  description: 'InsightPro looks after stylish serviced apartments in Birmingham’s Jewellery Quarter, cleaned to a hotel standard and easy to book direct.',
+  description: 'InsightPro looks after serviced apartments in Birmingham’s Jewellery Quarter, cleaned to a hotel standard and easy to book direct.',
 }
+
+const icons = [Sparkles, KeyRound, Headset, ReceiptPoundSterling]
 
 export default function AboutPage() {
   const terracotta = findStay('the-terracotta')!
   const residence = findStay('the-residence')!
   return (
     <>
-      <PageHero eyebrow="About InsightPro" title="Apartments we would" accent="stay in ourselves" intro={about.intro} />
-      <Container className="grid items-center gap-14 pt-16 lg:grid-cols-2 lg:gap-20">
-        <Reveal className="relative mx-auto grid w-full max-w-lg grid-cols-2 gap-4">
-          <div className="arch aspect-[3/4] overflow-hidden">
-            <PhotoFrame photo={terracotta.cover} sizes="(min-width: 1024px) 260px, 45vw" />
+      <PageHeader title="About InsightPro" intro={about.intro} />
+      <Container className="grid items-center gap-10 pt-12 lg:grid-cols-2 lg:gap-16">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="aspect-[4/5] overflow-hidden rounded-2xl">
+            <PhotoFrame photo={terracotta.cover} sizes="(min-width: 1024px) 300px, 45vw" />
           </div>
-          <div className="arch mt-16 aspect-[3/4] overflow-hidden">
-            <PhotoFrame photo={residence.gallery[4]} sizes="(min-width: 1024px) 260px, 45vw" />
+          <div className="mt-10 aspect-[4/5] overflow-hidden rounded-2xl">
+            <PhotoFrame photo={residence.gallery[4]} sizes="(min-width: 1024px) 300px, 45vw" />
           </div>
-        </Reveal>
-        <Reveal className="space-y-5 text-lg leading-relaxed text-text">
+        </div>
+        <div className="space-y-4 text-lg leading-relaxed text-text">
           {about.story.map((p) => (
             <p key={p.slice(0, 20)}>{p}</p>
           ))}
-          <ButtonLink to="/stays" className="mt-4">
+          <ButtonLink to="/stays" variant="book" className="mt-2">
             See our apartments <ArrowRight className="h-4 w-4" />
           </ButtonLink>
-        </Reveal>
+        </div>
       </Container>
-
-      <Container className="pt-24">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {about.values.map((v, i) => (
-            <Reveal key={v.title} delay={i * 0.08} className="arch-soft border border-line bg-paper px-7 pt-12 pb-8">
-              <span className="font-display text-4xl text-gold">0{i + 1}</span>
-              <h2 className="mt-4 font-display text-2xl text-ink">{v.title}</h2>
-              <p className="mt-3 leading-relaxed text-text">{v.body}</p>
-            </Reveal>
-          ))}
+      <Container className="pt-16">
+        <h2 className="text-2xl font-extrabold">What you can expect</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {about.values.map((v, i) => {
+            const Icon = icons[i % icons.length]
+            return (
+              <div key={v.title} className="rounded-2xl border border-line p-6">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-gold">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 font-bold">{v.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-text">{v.body}</p>
+              </div>
+            )
+          })}
         </div>
       </Container>
     </>

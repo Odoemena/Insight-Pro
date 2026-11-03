@@ -79,6 +79,12 @@ export function quote(stay: Stay, checkIn: ISODate, checkOut: ISODate): Quote {
   }
 }
 
+/** Last day to cancel for a full refund, or null if that has already passed */
+export function freeCancellationUntil(checkIn: ISODate): ISODate | null {
+  const until = addDays(checkIn, -site.freeCancellationDays)
+  return until >= today() ? until : null
+}
+
 /** The lowest nightly price, for "from £95" */
 export const fromPrice = (stay: Stay) => Math.min(stay.pricing.nightly, stay.pricing.weekend ?? Infinity, ...(stay.pricing.seasons ?? []).map((s) => s.nightly))
 

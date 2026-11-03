@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Map as MapIcon, List } from 'lucide-react'
+import { List, Map as MapIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { formatMoney, fromPrice, rangeProblem } from '../../lib/booking'
+import { fromPrice, quote, rangeProblem } from '../../lib/booking'
 import { formatRange } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { SearchQuery, Stay } from '../../types'
@@ -13,19 +13,22 @@ import { StayCard } from './StayCard'
 
 type Props = { stays: Stay[]; initial: SearchQuery }
 
-const BEDROOMS = [
-  { label: 'Any', min: 0 },
-  { label: '1+', min: 1 },
-  { label: '2+', min: 2 },
-  { label: '3+', min: 3 },
+const CHIPS: { key: string; label: string; test: (s: Stay) => boolean }[] = [
+  { key: 'b1', label: '1 bedroom', test: (s) => s.bedrooms === 1 },
+  { key: 'b2', label: '2+ bedrooms', test: (s) => s.bedrooms >= 2 },
+  { key: 'b3', label: '3 bedrooms', test: (s) => s.bedrooms >= 3 },
+  { key: 'pets', label: 'Pet friendly', test: (s) => s.amenities.includes('pets') },
+  { key: 'work', label: 'Workspace', test: (s) => s.amenities.includes('workspace') },
+  { key: 'dryer', label: 'Tumble dryer', test: (s) => s.amenities.includes('dryer') },
 ]
+
+type Sort = 'recommended' | 'price' | 'rating'
 
 export function StaysExplorer({ stays, initial }: Props) {
   const router = useRouter()
   const [query, setQuery] = useState(initial)
-  const [minBeds, setMinBeds] = useState(0)
-  const maxPrice = Math.max(...stays.map(fromPrice))
-  const [priceCap, setPriceCap] = useState(maxPrice)
+  const [chips, setChips] = useState<string[]>([])
+  const [sort, setSort] = useState<Sort>('recommended')
   const [hovered, setHovered] = useState<string | null>(null)
   const [showMap, setShowMap] = useState(false)
 
@@ -35,106 +38,105 @@ export function StaysExplorer({ stays, initial }: Props) {
     router.replace(`/stays${searchString(q)}`, { scroll: false })
   }
 
-  const dated = query.checkIn && query.checkOut
-  const results = useMemo(
-    () =>
-      stays
-        .filter((s) => s.guests >= query.guests && s.bedrooms >= minBeds && fromPrice(s) <= priceCap)
-        // Apartments free for the dates come first
-        .sort((a, b) => Number(!!dated && !!rangeProblem(a, query.checkIn!, query.checkOut!)) - Number(!!dated && !!rangeProblem(b, query.checkIn!, query.checkOut!))),
-    [stays, query, minBeds, priceCap, dated],
-  )
-  const available = dated ? results.filter((s) => !rangeProblem(s, query.checkIn!, query.checkOut!)).length : results.length
-  const qs = searchString(query)
+  const dated = !!(query.checkIn && query.checkOut)
+  const free = (s: Stay) => !dated || !rangeProblem(s, query.checkIn!, query.checkOut!)
+  const price = (s: Stay) => (dated && free(s) ? quote(s, query.checkIn!, query.checkOut!).total : fromPrice(s))
+
+  const results = useMemo(() => {
+    const list = stays.filter((s) => s.guests >= query.guests && chips.every((k) => CHIPS.find((c) => c.key === k)!.test(s)))
+    const order = (a: Stay, b: Stay) =>
+      sort === 'price' ? price(a) - price(b) : sort === 'rating' ? (b.rating?.score ?? 0) - (a.rating?.score ?? 0) : 0
+    // Apartments free for the dates always come first
+    return list.sort((a, b) => Number(!free(a)) - Number(!free(b)) || order(a, b))
+  }, [stays, query, chips, sort])
+
+  const available = results.filter(free).length
+  const toggle = (k: string) => setChips((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]))
 
   return (
     <>
-      <div className="mx-auto max-w-4xl">
-        <SearchBar initial={query} onSearch={search} />
-      </div>
-
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-        <p className="text-text" aria-live="polite">
-          <span className="font-display text-2xl text-ink">
-            {available} {available === 1 ? 'apartment' : 'apartments'}
-          </span>{' '}
-          {dated ? `free for ${formatRange(query.checkIn!, query.checkOut!)}` : 'in the Jewellery Quarter'}
-          {query.guests > 1 && ` · ${query.guests} guests`}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div className="flex items-center gap-2" role="group" aria-label="Bedrooms">
-            <span className="text-sm font-semibold text-muted">Bedrooms</span>
-            <div className="flex rounded-full border border-line bg-white p-1">
-              {BEDROOMS.map((b) => (
-                <button
-                  key={b.label}
-                  type="button"
-                  onClick={() => setMinBeds(b.min)}
-                  aria-pressed={minBeds === b.min}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${minBeds === b.min ? 'bg-navy text-cream' : 'text-ink hover:bg-sand'}`}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <label className="flex items-center gap-3 text-sm font-semibold text-muted">
-            Up to <span className="w-12 text-ink tabular-nums">{formatMoney(priceCap)}</span>
-            <input
-              type="range"
-              min={Math.min(...stays.map(fromPrice))}
-              max={maxPrice}
-              step={5}
-              value={priceCap}
-              onChange={(e) => setPriceCap(Number(e.target.value))}
-              className="w-32 accent-navy"
-              aria-label="Maximum price per night"
-            />
-            <span className="sr-only">per night</span>
-          </label>
-          <button
-            type="button"
-            onClick={() => setShowMap((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink lg:hidden"
-          >
-            {showMap ? <List className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />} {showMap ? 'Show list' : 'Show map'}
-          </button>
+      <div className="border-b border-line bg-surface">
+        <div className="mx-auto w-full max-w-[1400px] px-5 py-4 sm:px-8">
+          <SearchBar initial={query} onSearch={search} />
         </div>
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_420px] xl:grid-cols-[1fr_480px]">
-        <div className={showMap ? 'hidden lg:block' : ''}>
-          {results.length ? (
-            <div className="grid gap-x-7 gap-y-14 sm:grid-cols-2">
-              {results.map((s, i) => (
-                <StayCard key={s.slug} stay={s} query={query} active={hovered === s.slug} onHover={setHovered} eager={i < 2} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-[28px] border border-dashed border-line px-6 py-16 text-center">
-              <p className="font-display text-3xl text-ink">No apartments match</p>
-              <p className="mt-3 text-text">Try fewer bedrooms, a higher price or fewer guests.</p>
+      <div className="mx-auto grid w-full max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_440px] xl:grid-cols-[minmax(0,1fr)_520px]">
+        <div className={`min-w-0 ${showMap ? 'hidden lg:block' : ''}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-xl font-extrabold sm:text-2xl" aria-live="polite">
+              {dated ? `${available} of ${results.length} apartments available` : `${results.length} apartments`}
+              <span className="block text-sm font-medium text-muted sm:inline sm:pl-2">
+                {dated ? `${formatRange(query.checkIn!, query.checkOut!)} · ${query.guests} guests` : `Jewellery Quarter, Birmingham · ${query.guests} guests`}
+              </span>
+            </h1>
+            <label className="flex items-center gap-2 text-sm text-muted">
+              Sort by
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-lg border border-line-strong bg-white px-3 font-semibold text-ink">
+                <option value="recommended">Recommended</option>
+                <option value="price">Price (lowest first)</option>
+                <option value="rating">Guest rating</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filters">
+            {CHIPS.map((c) => (
               <button
+                key={c.key}
                 type="button"
-                onClick={() => {
-                  setMinBeds(0)
-                  setPriceCap(maxPrice)
-                }}
-                className="mt-6 font-semibold text-ink underline underline-offset-4"
+                onClick={() => toggle(c.key)}
+                aria-pressed={chips.includes(c.key)}
+                className={`h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                  chips.includes(c.key) ? 'border-navy bg-navy text-white' : 'border-line-strong text-ink hover:border-ink'
+                }`}
               >
+                {c.label}
+              </button>
+            ))}
+            {chips.length > 0 && (
+              <button type="button" onClick={() => setChips([])} className="h-9 shrink-0 px-2 text-sm font-bold text-ink underline underline-offset-4">
                 Clear filters
               </button>
-            </div>
+            )}
+          </div>
+
+          {!dated && (
+            <p className="mt-5 rounded-xl bg-gold-tint px-4 py-3 text-sm font-semibold text-ink">
+              Add your dates above to see which apartments are free and the total price for your stay.
+            </p>
           )}
+
+          <div className="mt-5 space-y-4">
+            {results.length ? (
+              results.map((s, i) => <StayCard key={s.slug} stay={s} query={query} layout="row" active={hovered === s.slug} onHover={setHovered} eager={i < 2} />)
+            ) : (
+              <div className="rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
+                <p className="text-xl font-bold">No apartments match</p>
+                <p className="mt-2 text-text">Try fewer guests or remove a filter.</p>
+                <button type="button" onClick={() => setChips([])} className="mt-5 font-bold text-ink underline underline-offset-4">
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className={`${showMap ? '' : 'hidden'} lg:block`}>
-          <div className="sticky top-[100px] h-[70vh] overflow-hidden rounded-[28px] border border-line lg:h-[calc(100vh-130px)]">
-            <LazyStayMap stays={results} activeSlug={hovered} search={qs} />
+          <div className="sticky top-[84px] h-[calc(100vh-170px)] overflow-hidden rounded-2xl border border-line lg:h-[calc(100vh-100px)]">
+            <LazyStayMap stays={results} activeSlug={hovered} search={searchString(query)} />
           </div>
         </div>
       </div>
+
+      {/* Phones: switch between the list and the map */}
+      <button
+        type="button"
+        onClick={() => setShowMap((v) => !v)}
+        className="fixed bottom-5 left-1/2 z-40 inline-flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-navy px-5 font-bold text-white shadow-xl lg:hidden"
+      >
+        {showMap ? <List className="h-5 w-5" /> : <MapIcon className="h-5 w-5" />} {showMap ? 'Show list' : 'Show map'}
+      </button>
     </>
   )
 }

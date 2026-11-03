@@ -2,24 +2,21 @@
 
 import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { X } from 'lucide-react'
+import { ChevronRight, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { footerLinks, site } from '../../content/site'
-import { useScrollLock } from '../../lib/smoothScroll'
-import { Logo } from '../ui/Logo'
+import { useScrollLock } from '../../lib/scrollLock'
 import { ButtonLink } from '../ui/Button'
+import { Logo } from '../ui/Logo'
 
-type Props = {
-  open: boolean
-  onClose: () => void
-}
+type Props = { open: boolean; onClose: () => void }
 
 export function MobileMenu({ open, onClose }: Props) {
   const pathname = usePathname() ?? '/'
   useScrollLock(open)
 
-  // Close whenever the route changes
+  // Close whenever the page changes
   useEffect(() => {
     onClose()
   }, [pathname])
@@ -28,11 +25,7 @@ export function MobileMenu({ open, onClose }: Props) {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
+    return () => document.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
   return (
@@ -43,52 +36,36 @@ export function MobileMenu({ open, onClose }: Props) {
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          className="backdrop-arches fixed inset-0 z-[60] flex flex-col bg-cream px-5 pt-4 pb-8"
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -16 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[60] flex flex-col bg-white"
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 24 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex h-[68px] items-center justify-between border-b border-line px-5">
             <Logo />
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink"
-              aria-label="Close menu"
-            >
+            <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink" aria-label="Close menu">
               <X className="h-5 w-5" />
             </button>
           </div>
-
-          <nav aria-label="Mobile" className="mt-12 flex-1">
-            <ul className="space-y-1">
-              {footerLinks.map((link, i) => (
-                <motion.li
-                  key={link.to}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.08 + i * 0.05, duration: 0.4 }}
-                >
-                  <Link
-                    href={link.to}
-                    className={`block border-b border-line py-4 font-display text-4xl ${
-                      pathname === link.to ? 'text-gold-deep' : 'text-ink transition-colors hover:text-gold-deep'
-                    }`}
-                  >
-                    {link.label}
+          <nav aria-label="Mobile" className="flex-1 px-5 pt-2">
+            <ul>
+              {footerLinks.map((l) => (
+                <li key={l.to}>
+                  <Link href={l.to} className="flex items-center justify-between border-b border-line py-4 text-lg font-semibold text-ink">
+                    {l.label} <ChevronRight className="h-5 w-5 text-muted" />
                   </Link>
-                </motion.li>
+                </li>
               ))}
             </ul>
           </nav>
-
-          <div className="space-y-4">
-            <ButtonLink to="/stays" className="w-full" size="lg">
-              Find your stay
+          <div className="space-y-3 border-t border-line p-5">
+            <ButtonLink to="/stays" variant="book" size="lg" className="w-full">
+              Check availability
             </ButtonLink>
             <p className="text-center text-sm text-muted">
-              <a href={`mailto:${site.email}`} className="underline-offset-4 hover:underline">
+              Questions?{' '}
+              <a href={`mailto:${site.email}`} className="font-semibold text-ink underline">
                 {site.email}
               </a>
             </p>

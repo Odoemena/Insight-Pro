@@ -1,13 +1,13 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { ShieldCheck, Star } from 'lucide-react'
+import { CalendarCheck, CalendarDays, ChevronDown, ShieldCheck, Star, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { formatMoney, fromPrice, quote, rangeProblem } from '../../lib/booking'
+import { site } from '../../content/site'
+import { formatMoney, freeCancellationUntil, fromPrice, quote, rangeProblem } from '../../lib/booking'
 import { formatDate } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { Stay } from '../../types'
-import { Button } from '../ui/Button'
 import { DateRangeCalendar, type Range } from './DateRangeCalendar'
 import { GuestStepper } from './GuestStepper'
 import { Popover } from './Popover'
@@ -31,93 +31,110 @@ export function BookingCard({ stay, range, onRange, guests, onGuests }: Props) {
   const { checkIn, checkOut } = range
   const problem = checkIn && checkOut ? rangeProblem(stay, checkIn, checkOut) : null
   const q = checkIn && checkOut && !problem ? quote(stay, checkIn, checkOut) : null
+  const freeUntil = q ? freeCancellationUntil(checkIn!) : null
 
   const reserve = () => {
     if (!q) return setOpen('dates')
     router.push(`/book/${stay.slug}${searchString({ checkIn, checkOut, guests })}`)
   }
 
-  const label = 'block text-[0.66rem] font-bold tracking-[0.18em] text-muted uppercase'
-  const cell = 'w-full px-4 py-3 text-left transition-colors hover:bg-sand/60'
+  const field = 'w-full px-4 py-2.5 text-left transition-colors hover:bg-surface'
+  const label = 'flex items-center gap-1.5 text-[0.7rem] font-bold tracking-wide text-ink uppercase'
 
   return (
-    <div className="rounded-[28px] border border-line bg-white p-6 shadow-[0_30px_60px_-40px_rgb(16_27_55/0.5)]">
+    <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_28px_-12px_rgb(16_27_55/0.25)] sm:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-muted">
+        <p>
           {q ? (
             <>
-              <span className="font-display text-3xl text-ink">{formatMoney(q.total)}</span> for {q.nights} nights
+              <span className="text-2xl font-extrabold text-ink">{formatMoney(q.total)}</span> <span className="text-muted">for {q.nights} nights</span>
             </>
           ) : (
             <>
-              from <span className="font-display text-3xl text-ink">{formatMoney(fromPrice(stay))}</span> / night
+              <span className="text-2xl font-extrabold text-ink">{formatMoney(fromPrice(stay))}</span> <span className="text-muted">/ night</span>
             </>
           )}
         </p>
         {stay.rating && (
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink">
+          <span className="inline-flex items-center gap-1 text-sm font-bold text-ink">
             <Star className="h-4 w-4 fill-gold text-gold" /> {stay.rating.score.toFixed(2)}
           </span>
         )}
       </div>
 
-      <div className="mt-5 overflow-visible rounded-2xl border border-line">
-        <div ref={datesRef} className="relative grid grid-cols-2 border-b border-line">
-          <button type="button" className={`${cell} rounded-tl-2xl border-r border-line`} onClick={() => setOpen(open === 'dates' ? null : 'dates')} aria-expanded={open === 'dates'}>
-            <span className={label}>Check in</span>
-            <span className={`text-[0.95rem] font-semibold ${checkIn ? 'text-ink' : 'text-muted'}`}>{checkIn ? formatDate(checkIn, 'medium') : 'Add date'}</span>
+      <div className="mt-4 rounded-xl border border-line-strong">
+        <div ref={datesRef} className="relative grid grid-cols-2 border-b border-line-strong">
+          <button type="button" className={`${field} rounded-tl-xl border-r border-line-strong`} onClick={() => setOpen('dates')} aria-expanded={open === 'dates'}>
+            <span className={label}>
+              <CalendarDays className="h-3.5 w-3.5 text-gold-deep" /> Check-in
+            </span>
+            <span className={`mt-0.5 block text-sm ${checkIn ? 'font-semibold text-ink' : 'text-muted'}`}>{checkIn ? formatDate(checkIn, 'medium') : 'Add date'}</span>
           </button>
-          <button type="button" className={`${cell} rounded-tr-2xl`} onClick={() => setOpen(open === 'dates' ? null : 'dates')} aria-expanded={open === 'dates'}>
-            <span className={label}>Check out</span>
-            <span className={`text-[0.95rem] font-semibold ${checkOut ? 'text-ink' : 'text-muted'}`}>{checkOut ? formatDate(checkOut, 'medium') : 'Add date'}</span>
+          <button type="button" className={`${field} rounded-tr-xl`} onClick={() => setOpen('dates')} aria-expanded={open === 'dates'}>
+            <span className={label}>
+              <CalendarDays className="h-3.5 w-3.5 text-gold-deep" /> Check-out
+            </span>
+            <span className={`mt-0.5 block text-sm ${checkOut ? 'font-semibold text-ink' : 'text-muted'}`}>{checkOut ? formatDate(checkOut, 'medium') : 'Add date'}</span>
           </button>
-          <Popover open={open === 'dates'} onClose={close} anchor={datesRef} title="Choose your dates" align="right" className="w-[660px] max-w-[calc(100vw-2.5rem)]">
-            <DateRangeCalendar
-              stay={stay}
-              value={range}
-              onChange={(r) => {
-                onRange(r)
-                if (r.checkIn && r.checkOut) setOpen(null)
-              }}
-            />
+          <Popover open={open === 'dates'} onClose={close} anchor={datesRef} title="Select your dates" align="right" className="w-[720px] max-w-[calc(100vw-2.5rem)]">
+            <DateRangeCalendar stay={stay} value={range} onChange={onRange} onDone={close} />
           </Popover>
         </div>
         <div ref={guestsRef} className="relative">
-          <button type="button" className={`${cell} rounded-b-2xl`} onClick={() => setOpen(open === 'guests' ? null : 'guests')} aria-expanded={open === 'guests'}>
-            <span className={label}>Guests</span>
-            <span className="text-[0.95rem] font-semibold text-ink">
-              {guests} {guests === 1 ? 'guest' : 'guests'}
+          <button type="button" className={`${field} flex items-center justify-between rounded-b-xl`} onClick={() => setOpen(open === 'guests' ? null : 'guests')} aria-expanded={open === 'guests'}>
+            <span>
+              <span className={label}>
+                <Users className="h-3.5 w-3.5 text-gold-deep" /> Guests
+              </span>
+              <span className="mt-0.5 block text-sm font-semibold text-ink">
+                {guests} {guests === 1 ? 'guest' : 'guests'}
+              </span>
             </span>
+            <ChevronDown className="h-5 w-5 text-muted" />
           </button>
-          <Popover open={open === 'guests'} onClose={close} anchor={guestsRef} title="Who is coming?" align="right" className="w-[340px]">
+          <Popover open={open === 'guests'} onClose={close} anchor={guestsRef} title="Guests" align="right" className="w-[340px]">
             <GuestStepper value={guests} onChange={onGuests} max={stay.guests} />
-            <p className="mt-4 text-sm text-muted">
+            <p className="mt-3 text-sm text-muted">
               {stay.name} sleeps up to {stay.guests}.
             </p>
           </Popover>
         </div>
       </div>
 
-      {problem && <p className="mt-3 text-sm text-danger">{problem}</p>}
+      {problem && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-danger">{problem}</p>}
 
-      <Button onClick={reserve} size="lg" className="mt-5 w-full">
-        {q ? 'Reserve' : 'Check availability'}
-      </Button>
+      <button type="button" onClick={reserve} className="mt-4 h-14 w-full rounded-xl bg-gold text-base font-extrabold text-navy transition-colors hover:bg-gold-hover">
+        {q ? 'Reserve' : 'Select dates to book'}
+      </button>
 
       {q ? (
         <>
-          <p className="mt-3 text-center text-sm text-muted">You won’t be charged yet</p>
+          <p className="mt-2 text-center text-sm text-muted">You won’t be charged yet</p>
+          {freeUntil && (
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-ok-tint px-3 py-2.5 text-sm text-ok">
+              <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                <b>Free cancellation</b> until {formatDate(freeUntil, 'medium')}
+              </span>
+            </p>
+          )}
           <PriceBreakdown q={q} className="mt-5" />
+          {q.depositAllowed && (
+            <p className="mt-3 text-sm text-muted">
+              Or pay a {Math.round(site.depositShare * 100)}% deposit of {formatMoney(q.deposit)} today and the rest later.
+            </p>
+          )}
         </>
       ) : (
-        <p className="mt-4 text-center text-sm text-muted">
-          Minimum stay {stay.pricing.minNights} nights · Cleaning fee {formatMoney(stay.pricing.cleaningFee)}
-        </p>
+        <ul className="mt-4 space-y-1.5 text-sm text-muted">
+          <li>Minimum stay: {stay.pricing.minNights} nights</li>
+          <li>Cleaning fee: {formatMoney(stay.pricing.cleaningFee)} per stay</li>
+          <li>No booking fees</li>
+        </ul>
       )}
 
-      <p className="mt-6 flex items-center gap-3 rounded-2xl bg-paper px-4 py-3 text-sm text-text">
-        <ShieldCheck className="h-5 w-5 shrink-0 text-gold-deep" />
-        Book direct: no platform fees, and secure payment by Stripe.
+      <p className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-xs text-muted">
+        <ShieldCheck className="h-4 w-4 text-ok" /> Secure payment by Stripe · Instant confirmation by email
       </p>
     </div>
   )

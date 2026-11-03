@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import { DM_Serif_Display, Manrope } from 'next/font/google'
-import 'lenis/dist/lenis.css'
+import { Plus_Jakarta_Sans } from 'next/font/google'
 import '../app.css'
 import { Footer } from '../components/layout/Footer'
 import { SiteChrome } from '../components/layout/SiteChrome'
 import { site } from '../content/site'
 
-const serif = DM_Serif_Display({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-dm-serif', display: 'swap' })
-const sans = Manrope({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-manrope', display: 'swap' })
+const sans = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-jakarta', display: 'swap' })
 
 export const metadata: Metadata = {
   // TODO: switch to the real domain once it is bought
@@ -30,7 +28,7 @@ export const viewport: Viewport = { themeColor: '#101b37' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en-GB" className={sans.variable}>
       <body>
         <SiteChrome>{children}</SiteChrome>
         <Footer />
