@@ -2,28 +2,28 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import Link from 'next/link'
 
 /*
- * `book` (gold) is kept for actions that move a guest towards booking, so it is always
- * obvious what to press next. `primary` (navy) is for other main actions.
+ * `book` (coral) is kept for actions that move a guest towards booking, so it is always
+ * obvious what to press next. `primary` (near-black) is for other main actions.
  */
 type Variant = 'book' | 'primary' | 'outline' | 'ghost' | 'white'
 type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
-  book: 'bg-gold text-navy hover:bg-gold-hover',
-  primary: 'bg-navy text-white hover:bg-navy-soft',
-  outline: 'border border-line-strong bg-white text-ink hover:border-ink',
+  book: 'bg-coral text-white hover:bg-coral-hover',
+  primary: 'bg-ink text-white hover:bg-ink-soft',
+  outline: 'border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white',
   ghost: 'text-ink underline-offset-4 hover:underline',
   white: 'bg-white text-ink hover:bg-surface',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-10 px-4 text-sm',
-  md: 'h-12 px-5 text-[0.95rem]',
+  sm: 'h-10 px-5 text-sm',
+  md: 'h-12 px-6 text-[0.95rem]',
   lg: 'h-14 px-7 text-base',
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-xl font-bold whitespace-nowrap transition-colors duration-200 disabled:opacity-50'
+  'inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors duration-200 disabled:opacity-50'
 
 type Common = { children: ReactNode; variant?: Variant; size?: Size; className?: string }
 

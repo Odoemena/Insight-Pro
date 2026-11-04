@@ -30,7 +30,7 @@ export function ApartmentGrid({ stays }: { stays: Stay[] }) {
               aria-pressed={filter === i}
               disabled={count === 0}
               className={`h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors disabled:opacity-40 ${
-                filter === i ? 'border-navy bg-navy text-white' : 'border-line-strong text-ink hover:border-ink'
+                filter === i ? 'border-ink bg-ink text-white' : 'border-line-strong text-ink hover:border-ink'
               }`}
             >
               {f.label}

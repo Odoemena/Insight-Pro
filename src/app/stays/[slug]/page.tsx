@@ -154,7 +154,7 @@ export default async function StayPage({ params, searchParams }: Props) {
                 <h2 className="text-2xl font-extrabold">Guest reviews</h2>
                 {stay.rating && (
                   <div className="mt-5 flex items-center gap-4">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-navy text-2xl font-extrabold text-white">{stay.rating.score.toFixed(1)}</span>
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ink text-2xl font-extrabold text-white">{stay.rating.score.toFixed(1)}</span>
                     <div>
                       <p className="flex gap-0.5">
                         {[0, 1, 2, 3, 4].map((i) => (
@@ -217,7 +217,7 @@ export default async function StayPage({ params, searchParams }: Props) {
 
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               {stay.highlights.map((h) => (
-                <div key={h.title} className="rounded-xl border border-line p-4">
+                <div key={h.title} className="rounded-2xl bg-white p-4 shadow-[0_6px_18px_-14px_rgb(0_0_0/0.4)]">
                   <h3 className="font-bold">{h.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-text">{h.body}</p>
                 </div>
@@ -245,7 +245,7 @@ export default async function StayPage({ params, searchParams }: Props) {
             <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">{stay.amenities.slice(0, SHOWN_AMENITIES).map(amenityItem)}</ul>
             {stay.amenities.length > SHOWN_AMENITIES && (
               <details className="group mt-3">
-                <summary className="inline-flex h-11 list-none items-center rounded-xl border border-ink px-5 text-sm font-bold text-ink hover:bg-surface group-open:hidden [&::-webkit-details-marker]:hidden">
+                <summary className="inline-flex h-11 list-none items-center rounded-full border-2 border-ink px-5 text-sm font-bold text-ink hover:bg-surface group-open:hidden [&::-webkit-details-marker]:hidden">
                   Show all {stay.amenities.length} amenities
                 </summary>
                 <ul className="grid gap-x-8 sm:grid-cols-2">{stay.amenities.slice(SHOWN_AMENITIES).map(amenityItem)}</ul>

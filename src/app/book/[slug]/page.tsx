@@ -37,7 +37,7 @@ export default async function BookPage({ params, searchParams }: Props) {
         ) : (
           <div className="max-w-xl rounded-2xl border border-line bg-white p-8">
             <p className="text-xl font-bold">Choose your dates first</p>
-            <Link href={`/stays/${stay.slug}#availability`} className="mt-5 inline-flex h-12 items-center rounded-xl bg-gold px-6 font-extrabold text-navy">
+            <Link href={`/stays/${stay.slug}#availability`} className="mt-5 inline-flex h-12 items-center rounded-full bg-coral px-6 font-extrabold text-white">
               See availability
             </Link>
           </div>

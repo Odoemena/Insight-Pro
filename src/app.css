@@ -1,27 +1,31 @@
 @import 'tailwindcss';
 
 @theme {
-  /* InsightPro brand (logo guide): navy for text and structure, gold for the booking actions */
-  --color-navy: #101b37;
-  --color-navy-soft: #24335c;
-  --color-gold: #d2a15f;
-  --color-gold-hover: #c48f48;
-  --color-gold-deep: #8e6428;
-  --color-gold-tint: #fbf3e7;
+  /* Sunlit: warm cream surfaces, near-black text and a bright coral for every booking action */
+  --color-coral: #ff5a3c;
+  --color-coral-hover: #ec4526;
+  --color-coral-tint: #ffebe5;
+  --color-ink: #1f1a17;
+  --color-ink-soft: #3a332e;
+  /* Star ratings */
+  --color-gold: #f5a524;
+  /* The logo's own colours, kept for the brand mark */
+  --color-brand-navy: #101b37;
+  --color-brand-gold: #d2a15f;
 
-  /* Neutral app surfaces */
-  --color-page: #ffffff;
-  --color-surface: #f6f6f3;
-  --color-line: #e5e5df;
-  --color-line-strong: #cfcfc6;
-  --color-ink: #101b37;
-  --color-text: #3d4456;
-  --color-muted: #6b7183;
-  --color-ok: #1f7a4d;
-  --color-ok-tint: #e8f5ee;
-  --color-danger: #b42318;
+  --color-page: #fffaf5;
+  --color-cream: #fff3e8;
+  --color-surface: #fff3e8;
+  --color-line: #f0e4d8;
+  --color-line-strong: #ddcdbd;
+  --color-text: #4a423c;
+  --color-muted: #857a72;
+  --color-ok: #17803d;
+  --color-ok-tint: #e7f6ec;
+  --color-danger: #c62a1a;
 
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -37,8 +41,8 @@
   h1,
   h2,
   h3 {
-    @apply text-ink;
-    letter-spacing: -0.015em;
+    @apply font-display text-ink;
+    letter-spacing: -0.02em;
   }
 
   /* Tailwind v4 no longer gives buttons a pointer cursor, so restore it for everything clickable */
@@ -57,11 +61,11 @@
   }
 
   ::selection {
-    @apply bg-navy text-white;
+    @apply bg-coral text-white;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-navy);
+    outline: 2px solid var(--color-coral);
     outline-offset: 2px;
     border-radius: 8px;
   }
@@ -72,7 +76,7 @@
     @apply sr-only;
   }
   .skip-link:focus-visible {
-    @apply not-sr-only fixed top-3 left-3 z-[100] rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white;
+    @apply not-sr-only fixed top-3 left-3 z-[100] rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white;
   }
 
   /* Hide the scrollbar on sideways-scrolling rows while keeping them scrollable */
@@ -86,7 +90,7 @@
 
 /* The map tiles are softened so the price pins stand out */
 .stay-map .leaflet-tile-pane {
-  filter: grayscale(0.6) brightness(1.03) contrast(0.95);
+  filter: grayscale(0.35) sepia(0.12) brightness(1.03) contrast(0.95);
 }
 .stay-map .leaflet-control-attribution {
   @apply bg-white/85 text-[10px];

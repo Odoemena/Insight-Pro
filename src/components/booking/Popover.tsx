@@ -76,7 +76,7 @@ export function Popover({ open, onClose, anchor, title, children, align = 'left'
       {open &&
         (sheet ? (
           <motion.div key="sheet" className="fixed inset-0 z-[80]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-navy/40" />
+            <div className="absolute inset-0 bg-black/40" />
             <motion.div
               ref={panel}
               role="dialog"

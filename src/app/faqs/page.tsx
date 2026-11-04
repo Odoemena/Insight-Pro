@@ -50,9 +50,9 @@ export default function FaqsPage() {
               </div>
             </section>
           ))}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-navy p-6 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-ink p-6 text-white">
             <p className="inline-flex items-center gap-3 font-bold">
-              <MessageCircleQuestion className="h-6 w-6 text-gold" /> Still have a question? We’re happy to help.
+              <MessageCircleQuestion className="h-6 w-6 text-coral" /> Still have a question? We’re happy to help.
             </p>
             <ButtonLink to="/contact" variant="book">
               Contact us

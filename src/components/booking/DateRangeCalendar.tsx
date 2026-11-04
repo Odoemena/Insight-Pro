@@ -121,9 +121,9 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
                         aria-label={`${formatDate(iso, 'long')}, ${status}${price ? `, £${price} a night` : ''}${isStart ? ', check-in' : ''}${isEnd && checkOut ? ', check-out' : ''}`}
                         className={`flex flex-col items-center justify-center rounded-lg tabular-nums transition-colors ${stay ? 'h-10' : 'h-9'} ${
                           isStart || isEnd
-                            ? 'bg-navy text-white'
+                            ? 'bg-ink text-white'
                             : inRange
-                              ? 'bg-gold-tint text-ink'
+                              ? 'bg-coral-tint text-ink'
                               : selectable
                                 ? 'text-ink hover:bg-surface hover:ring-1 hover:ring-ink'
                                 : booked && !past
@@ -166,7 +166,7 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
             Clear dates
           </button>
           {onDone && (
-            <button type="button" onClick={onDone} className="h-9 rounded-lg bg-navy px-4 text-sm font-bold text-white hover:bg-navy-soft">
+            <button type="button" onClick={onDone} className="h-9 rounded-lg bg-ink px-4 text-sm font-bold text-white hover:bg-ink-soft">
               Done
             </button>
           )}

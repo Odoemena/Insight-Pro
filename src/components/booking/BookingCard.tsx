@@ -62,17 +62,17 @@ export function BookingCard({ stay, range, onRange, guests, onGuests }: Props) {
         )}
       </div>
 
-      <div className="mt-4 rounded-xl border border-line-strong">
+      <div className="mt-4 rounded-2xl border border-line-strong">
         <div ref={datesRef} className="relative grid grid-cols-2 border-b border-line-strong">
           <button type="button" className={`${field} rounded-tl-xl border-r border-line-strong`} onClick={() => setOpen('dates')} aria-expanded={open === 'dates'}>
             <span className={label}>
-              <CalendarDays className="h-3.5 w-3.5 text-gold-deep" /> Check-in
+              <CalendarDays className="h-3.5 w-3.5 text-coral" /> Check-in
             </span>
             <span className={`mt-0.5 block text-sm ${checkIn ? 'font-semibold text-ink' : 'text-muted'}`}>{checkIn ? formatDate(checkIn, 'medium') : 'Add date'}</span>
           </button>
           <button type="button" className={`${field} rounded-tr-xl`} onClick={() => setOpen('dates')} aria-expanded={open === 'dates'}>
             <span className={label}>
-              <CalendarDays className="h-3.5 w-3.5 text-gold-deep" /> Check-out
+              <CalendarDays className="h-3.5 w-3.5 text-coral" /> Check-out
             </span>
             <span className={`mt-0.5 block text-sm ${checkOut ? 'font-semibold text-ink' : 'text-muted'}`}>{checkOut ? formatDate(checkOut, 'medium') : 'Add date'}</span>
           </button>
@@ -84,7 +84,7 @@ export function BookingCard({ stay, range, onRange, guests, onGuests }: Props) {
           <button type="button" className={`${field} flex items-center justify-between rounded-b-xl`} onClick={() => setOpen(open === 'guests' ? null : 'guests')} aria-expanded={open === 'guests'}>
             <span>
               <span className={label}>
-                <Users className="h-3.5 w-3.5 text-gold-deep" /> Guests
+                <Users className="h-3.5 w-3.5 text-coral" /> Guests
               </span>
               <span className="mt-0.5 block text-sm font-semibold text-ink">
                 {guests} {guests === 1 ? 'guest' : 'guests'}
@@ -103,7 +103,7 @@ export function BookingCard({ stay, range, onRange, guests, onGuests }: Props) {
 
       {problem && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-danger">{problem}</p>}
 
-      <button type="button" onClick={reserve} className="mt-4 h-14 w-full rounded-xl bg-gold text-base font-extrabold text-navy transition-colors hover:bg-gold-hover">
+      <button type="button" onClick={reserve} className="mt-4 h-14 w-full rounded-full bg-coral text-base font-extrabold text-white transition-colors hover:bg-coral-hover">
         {q ? 'Reserve' : 'Select dates to book'}
       </button>
 

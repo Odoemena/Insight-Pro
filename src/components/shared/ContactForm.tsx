@@ -40,7 +40,7 @@ export function ContactForm() {
   if (done) {
     return (
       <div role="status" className="rounded-2xl border border-line bg-white p-10 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-navy text-gold">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink text-coral">
           <Check className="h-6 w-6" />
         </span>
         <p className="mt-5 text-2xl font-extrabold text-ink">Thank you</p>
@@ -49,7 +49,7 @@ export function ContactForm() {
     )
   }
 
-  const field = 'w-full rounded-xl border border-line-strong bg-white px-4 py-3 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
+  const field = 'w-full rounded-2xl border border-line-strong bg-white px-4 py-3 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
   const label = 'mb-1.5 block text-sm font-bold text-ink'
   const err = (m?: string) => m && <p className="mt-1.5 text-sm text-danger">{m}</p>
 
@@ -99,7 +99,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 rounded-xl bg-navy px-6 font-bold text-white transition-colors hover:bg-navy-soft disabled:opacity-60"
+          className="h-12 rounded-full bg-ink px-6 font-bold text-white transition-colors hover:bg-ink-soft disabled:opacity-60"
         >
           {isSubmitting ? 'Sending…' : 'Send message'}
         </button>

@@ -88,7 +88,7 @@ export function StaysExplorer({ stays, initial }: Props) {
                 onClick={() => toggle(c.key)}
                 aria-pressed={chips.includes(c.key)}
                 className={`h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                  chips.includes(c.key) ? 'border-navy bg-navy text-white' : 'border-line-strong text-ink hover:border-ink'
+                  chips.includes(c.key) ? 'border-ink bg-ink text-white' : 'border-line-strong text-ink hover:border-ink'
                 }`}
               >
                 {c.label}
@@ -102,7 +102,7 @@ export function StaysExplorer({ stays, initial }: Props) {
           </div>
 
           {!dated && (
-            <p className="mt-5 rounded-xl bg-gold-tint px-4 py-3 text-sm font-semibold text-ink">
+            <p className="mt-5 rounded-full bg-coral-tint px-4 py-3 text-sm font-semibold text-ink">
               Add your dates above to see which apartments are free and the total price for your stay.
             </p>
           )}
@@ -133,7 +133,7 @@ export function StaysExplorer({ stays, initial }: Props) {
       <button
         type="button"
         onClick={() => setShowMap((v) => !v)}
-        className="fixed bottom-5 left-1/2 z-40 inline-flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-navy px-5 font-bold text-white shadow-xl lg:hidden"
+        className="fixed bottom-5 left-1/2 z-40 inline-flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 font-bold text-white shadow-xl lg:hidden"
       >
         {showMap ? <List className="h-5 w-5" /> : <MapIcon className="h-5 w-5" />} {showMap ? 'Show list' : 'Show map'}
       </button>

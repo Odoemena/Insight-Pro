@@ -39,20 +39,62 @@ export function StayCard({ stay, query, layout = 'grid', active, onHover, eager 
   const row = layout === 'row'
   const photos = stay.gallery.slice(0, PHOTOS_IN_CARD)
 
+  // Grid: an Airbnb-style card, photo first with the details underneath
+  if (!row) {
+    return (
+      <Link href={href} onMouseEnter={() => onHover?.(stay.slug)} onMouseLeave={() => onHover?.(null)} className="group block">
+        <div className="relative">
+          <PhotoCarousel photos={photos} eager={eager} sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw" className="aspect-square w-full rounded-3xl" />
+          {stay.rating && stay.rating.score >= 4.5 && (
+            <span className="absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-ink shadow">Guest favourite</span>
+          )}
+          {problem && <span className="absolute top-3 right-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-danger shadow">Booked for your dates</span>}
+        </div>
+        <div className="mt-3 flex items-start justify-between gap-3">
+          <h3 className="text-lg leading-tight font-bold">{stay.name}</h3>
+          {stay.rating && (
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ink">
+              <Star className="h-4 w-4 fill-ink text-ink" /> {stay.rating.score.toFixed(2)}
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-muted">
+          {stay.bedrooms} {stay.bedrooms === 1 ? 'bedroom' : 'bedrooms'} · {stay.beds} beds · sleeps {stay.guests}
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="text-ink">
+            {price ? (
+              <>
+                <b>{formatMoney(price.total)}</b> <span className="text-muted">total</span>
+              </>
+            ) : (
+              <>
+                <b>{formatMoney(fromPrice(stay))}</b> <span className="text-muted">night</span>
+              </>
+            )}
+          </p>
+          <span className="inline-flex h-9 items-center rounded-full bg-coral px-4 text-sm font-bold text-white transition-colors group-hover:bg-coral-hover">
+            {price ? 'Book now' : 'Check dates'}
+          </span>
+        </div>
+      </Link>
+    )
+  }
+
   return (
     <Link
       href={href}
       onMouseEnter={() => onHover?.(stay.slug)}
       onMouseLeave={() => onHover?.(null)}
-      className={`group flex overflow-hidden rounded-2xl border bg-white transition-shadow hover:shadow-[0_12px_40px_-16px_rgb(16_27_55/0.35)] ${
-        active ? 'border-ink' : 'border-line'
-      } ${row ? 'flex-col sm:flex-row' : 'flex-col'}`}
+      className={`group flex flex-col overflow-hidden rounded-3xl bg-white p-2 shadow-[0_10px_30px_-20px_rgb(0_0_0/0.35)] ring-2 transition-shadow hover:shadow-[0_16px_40px_-18px_rgb(0_0_0/0.4)] sm:flex-row ${
+        active ? 'ring-ink' : 'ring-transparent'
+      }`}
     >
       <PhotoCarousel
         photos={photos}
         eager={eager}
-        sizes={row ? '(min-width: 640px) 300px, 100vw' : '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw'}
-        className={row ? 'aspect-[4/3] w-full shrink-0 sm:aspect-auto sm:h-[250px] sm:w-[300px]' : 'aspect-[4/3] w-full'}
+        sizes="(min-width: 640px) 300px, 100vw"
+        className="aspect-[4/3] w-full shrink-0 rounded-2xl sm:aspect-auto sm:h-[240px] sm:w-[300px]"
       />
 
       <div className={`flex flex-1 flex-col p-4 sm:p-5 ${row ? 'sm:flex-row sm:gap-6' : ''}`}>
@@ -111,8 +153,8 @@ export function StayCard({ stay, query, layout = 'grid', active, onHover, eager 
             )}
           </div>
           <span
-            className={`inline-flex h-11 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors ${
-              problem ? 'border border-line-strong text-ink' : 'bg-gold text-navy group-hover:bg-gold-hover'
+            className={`inline-flex h-11 shrink-0 items-center justify-center rounded-full px-5 text-sm font-bold transition-colors ${
+              problem ? 'border border-line-strong text-ink' : 'bg-coral text-white group-hover:bg-coral-hover'
             } ${row ? 'sm:mt-3 sm:w-full' : ''}`}
           >
             {problem ? 'See other dates' : price ? 'Book now' : 'See availability'}

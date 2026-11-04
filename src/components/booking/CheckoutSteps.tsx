@@ -13,7 +13,7 @@ export function CheckoutSteps({ current }: { current: number }) {
           <li key={label} className="flex items-center gap-2 sm:gap-3" aria-current={here ? 'step' : undefined}>
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
-                done ? 'bg-ok text-white' : here ? 'bg-navy text-white' : 'border border-line-strong text-muted'
+                done ? 'bg-ok text-white' : here ? 'bg-ink text-white' : 'border border-line-strong text-muted'
               }`}
             >
               {done ? <Check className="h-4 w-4" /> : i + 1}

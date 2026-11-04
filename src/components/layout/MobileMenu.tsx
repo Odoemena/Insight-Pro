@@ -44,7 +44,7 @@ export function MobileMenu({ open, onClose }: Props) {
         >
           <div className="flex h-[68px] items-center justify-between border-b border-line px-5">
             <Logo />
-            <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink" aria-label="Close menu">
+            <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-ink" aria-label="Close menu">
               <X className="h-5 w-5" />
             </button>
           </div>

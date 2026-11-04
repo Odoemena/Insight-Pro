@@ -22,7 +22,7 @@ const pin = (stay: Stay, active: boolean) =>
     className: '',
     iconSize: [0, 0],
     html: `<span style="transform:translate(-50%,-50%)" class="absolute left-0 top-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold shadow-lg transition-colors ${
-      active ? 'bg-gold text-navy scale-110 ring-2 ring-white' : 'bg-navy text-white'
+      active ? 'bg-coral text-white scale-110 ring-2 ring-white' : 'bg-ink text-white'
     }">${formatMoney(fromPrice(stay))}</span>`,
   })
 
@@ -50,7 +50,7 @@ export default function StayMap({ stays, single = false, activeSlug, search = ''
         icon: L.divIcon({
           className: '',
           iconSize: [0, 0],
-          html: '<span style="transform:translate(-50%,-50%)" class="absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full bg-navy shadow-xl ring-4 ring-white"><span class="h-3 w-3 rounded-full bg-gold"></span></span>',
+          html: '<span style="transform:translate(-50%,-50%)" class="absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full bg-ink shadow-xl ring-4 ring-white"><span class="h-3 w-3 rounded-full bg-coral"></span></span>',
         }),
         keyboard: false,
         interactive: false,

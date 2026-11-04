@@ -31,7 +31,7 @@ export default async function PolicyPage({ params }: Props) {
                 <Link
                   href={l.to}
                   aria-current={current ? 'page' : undefined}
-                  className={`block rounded-lg px-3 py-2 text-sm font-bold transition-colors ${current ? 'bg-navy text-white' : 'text-ink hover:bg-surface'}`}
+                  className={`block rounded-lg px-3 py-2 text-sm font-bold transition-colors ${current ? 'bg-ink text-white' : 'text-ink hover:bg-surface'}`}
                 >
                   {l.label}
                 </Link>
@@ -50,7 +50,7 @@ export default async function PolicyPage({ params }: Props) {
             <ul className="mt-4 space-y-3">
               {s.body.map((b) => (
                 <li key={b} className="flex gap-3 leading-relaxed text-text">
-                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-deep" />
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" />
                   {b}
                 </li>
               ))}

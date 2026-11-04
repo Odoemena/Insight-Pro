@@ -57,7 +57,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
     setPreview(true)
   })
 
-  const field = 'h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
+  const field = 'h-12 w-full rounded-2xl border border-line-strong bg-white px-4 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
   const label = 'mb-1.5 block text-sm font-bold text-ink'
   const err = (m?: string) => m && <p className="mt-1.5 text-sm text-danger">{m}</p>
 
@@ -68,7 +68,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
       <div className="mx-auto max-w-xl rounded-2xl border border-line bg-white p-8 text-center">
         <p className="text-xl font-extrabold text-ink">Those dates do not work</p>
         <p className="mt-3 text-text">{problem}</p>
-        <Link href={editLink} className="mt-6 inline-flex h-12 items-center rounded-xl bg-gold px-6 font-extrabold text-navy">
+        <Link href={editLink} className="mt-6 inline-flex h-12 items-center rounded-full bg-coral px-6 font-extrabold text-white">
           Choose other dates
         </Link>
       </div>
@@ -152,7 +152,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
 
         <section className="space-y-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <label className="flex items-start gap-3 leading-relaxed text-text">
-            <input type="checkbox" {...register('terms')} className="mt-1 h-4 w-4 shrink-0 accent-navy" />
+            <input type="checkbox" {...register('terms')} className="mt-1 h-4 w-4 shrink-0 accent-coral" />
             <span>
               I agree to the{' '}
               <Link href="/policies/terms" target="_blank" className="font-semibold text-ink underline underline-offset-2">
@@ -171,7 +171,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
           </label>
           {err(errors.terms?.message)}
           <label className="flex items-start gap-3 leading-relaxed text-text">
-            <input type="checkbox" {...register('marketing')} className="mt-1 h-4 w-4 shrink-0 accent-navy" />
+            <input type="checkbox" {...register('marketing')} className="mt-1 h-4 w-4 shrink-0 accent-coral" />
             <span>Email me occasional offers and news (optional, unsubscribe any time).</span>
           </label>
         </section>
@@ -180,13 +180,13 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gold px-8 text-base font-extrabold text-navy transition-colors hover:bg-gold-hover disabled:opacity-60"
+            className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-coral px-8 text-base font-extrabold text-white transition-colors hover:bg-coral-hover disabled:opacity-60"
           >
             <Lock className="h-4 w-4" /> Continue to secure payment · {formatMoney(payNow)}
           </button>
           <p className="mt-3 text-center text-sm text-muted">Next you pay on Stripe’s secure page. Your dates are held for you while you pay.</p>
           {preview && (
-            <p role="status" className="mt-4 rounded-xl border border-gold bg-gold-tint px-4 py-3 text-sm text-ink">
+            <p role="status" className="mt-4 rounded-xl border border-coral bg-coral-tint px-4 py-3 text-sm text-ink">
               Preview: online payment is connected in the next stage. Your details are valid and nothing has been charged.
             </p>
           )}
@@ -206,7 +206,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
           </div>
           <dl className="mt-6 space-y-3 border-y border-line py-5 text-sm">
             <div className="flex items-start gap-3">
-              <CalendarDays className="mt-0.5 h-4 w-4 text-gold-deep" />
+              <CalendarDays className="mt-0.5 h-4 w-4 text-coral" />
               <div>
                 <dt className="sr-only">Dates</dt>
                 <dd className="font-semibold text-ink">
@@ -218,7 +218,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Users className="h-4 w-4 text-gold-deep" />
+              <Users className="h-4 w-4 text-coral" />
               <dt className="sr-only">Guests</dt>
               <dd className="font-semibold text-ink">
                 {guests} {guests === 1 ? 'guest' : 'guests'}
@@ -270,7 +270,7 @@ function PayOption({
 }) {
   return (
     <label className={`flex items-start gap-4 rounded-xl border bg-white px-4 py-4 transition-colors ${checked ? 'border-ink ring-1 ring-ink' : 'border-line-strong hover:border-ink'}`}>
-      <input type="radio" value={value} {...register('payment')} className="mt-1.5 h-4 w-4 accent-navy" />
+      <input type="radio" value={value} {...register('payment')} className="mt-1.5 h-4 w-4 accent-coral" />
       <span className="flex-1">
         <span className="flex justify-between gap-4 font-semibold text-ink">
           {title} <span className="tabular-nums">{amount}</span>

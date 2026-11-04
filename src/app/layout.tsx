@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Bricolage_Grotesque, Inter } from 'next/font/google'
 import '../app.css'
 import { Footer } from '../components/layout/Footer'
 import { SiteChrome } from '../components/layout/SiteChrome'
 import { site } from '../content/site'
 
-const sans = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-jakarta', display: 'swap' })
+const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-bricolage', display: 'swap' })
+const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
 
 export const metadata: Metadata = {
   // TODO: switch to the real domain once it is bought
@@ -24,11 +25,11 @@ export const metadata: Metadata = {
   },
 }
 
-export const viewport: Viewport = { themeColor: '#101b37' }
+export const viewport: Viewport = { themeColor: '#fffaf5' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={sans.variable}>
+    <html lang="en-GB" className={`${display.variable} ${sans.variable}`}>
       <body>
         <SiteChrome>{children}</SiteChrome>
         <Footer />

@@ -57,7 +57,7 @@ export function StayDetail({ stay, initial, children, after }: Props) {
             <DateRangeCalendar stay={stay} value={range} onChange={changeRange} />
           </div>
           {q && (
-            <button type="button" onClick={book} className="mt-4 h-12 rounded-xl bg-gold px-6 font-extrabold text-navy hover:bg-gold-hover">
+            <button type="button" onClick={book} className="mt-4 h-12 rounded-full bg-coral px-6 font-extrabold text-white hover:bg-coral-hover">
               Reserve these dates · {formatMoney(q.total)}
             </button>
           )}
@@ -90,11 +90,11 @@ export function StayDetail({ stay, initial, children, after }: Props) {
           )}
         </div>
         {q ? (
-          <button type="button" onClick={book} className="h-12 rounded-xl bg-gold px-6 font-extrabold text-navy">
+          <button type="button" onClick={book} className="h-12 rounded-full bg-coral px-6 font-extrabold text-white">
             Reserve
           </button>
         ) : (
-          <a href="#availability" className="inline-flex h-12 items-center rounded-xl bg-gold px-6 font-extrabold text-navy">
+          <a href="#availability" className="inline-flex h-12 items-center rounded-full bg-coral px-6 font-extrabold text-white">
             Check dates
           </a>
         )}
