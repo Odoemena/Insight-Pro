@@ -39,17 +39,23 @@ export default function Home() {
       {/* ---------- Hero with search ---------- */}
       <section className="mx-auto max-w-[1400px] px-3 pt-3 sm:px-5">
         {/* A mosaic: the headline block, three photos and the rating tile */}
-        <div className="grid gap-3 lg:grid-cols-12 lg:grid-rows-[280px_280px]">
-          <div className="flex flex-col justify-between gap-10 rounded-[28px] bg-amber p-7 sm:p-9 lg:col-span-5 lg:row-span-2">
-            <p className="inline-flex items-center gap-2 text-sm font-bold tracking-widest text-ink uppercase">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12 lg:grid-rows-[280px_280px]">
+          <div className="flex min-w-0 flex-col justify-between gap-10 rounded-[28px] bg-amber p-7 sm:p-9 lg:col-span-5 lg:row-span-2">
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-ink uppercase sm:text-sm">
               <MapPin className="h-4 w-4" /> {site.area} · {site.city}
             </p>
             <div>
-              <h1 className="text-[3.4rem] leading-[0.9] font-extrabold uppercase sm:text-7xl">
-                Stay like
-                <br />a local.
+              {/* This typeface is very wide, so the headline uses short words that can stay big */}
+              <h1 className="text-[13vw] leading-[0.9] font-extrabold uppercase sm:text-[5rem] lg:text-[3.6rem] xl:text-[4.8rem]">
+                Your
+                <br />
+                city
+                <br />
+                home.
               </h1>
-              <p className="mt-5 max-w-sm text-lg font-medium text-ink">Design-led apartments with free parking and self check-in. No booking fees, ever.</p>
+              <p className="mt-5 max-w-sm text-lg font-medium text-ink">
+                Stylish apartments in Birmingham’s Jewellery Quarter, minutes from the city centre. Free parking, self check-in and no booking fees.
+              </p>
             </div>
           </div>
           <div className="relative h-60 overflow-hidden rounded-[28px] sm:h-72 lg:col-span-4 lg:h-auto">
