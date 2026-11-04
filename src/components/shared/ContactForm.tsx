@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Check } from 'lucide-react'
 import { stays } from '../../content/stays'
 import { sendMessage } from '../../services/forms'
+import { Select } from '../ui/Select'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Please add your name').max(100),
@@ -23,6 +24,7 @@ export function ContactForm() {
   const [failed, setFailed] = useState(false)
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: '', email: '', phone: '', stay: 'Not sure yet', message: '' } })
@@ -76,16 +78,13 @@ export function ContactForm() {
         <input id="c-phone" type="tel" {...register('phone')} autoComplete="tel" className={field} />
       </div>
       <div>
-        <label htmlFor="c-stay" className={label}>
-          Apartment
-        </label>
-        <select id="c-stay" {...register('stay')} className={field}>
-          <option>Not sure yet</option>
-          {stays.map((s) => (
-            <option key={s.slug}>{s.name}</option>
-          ))}
-          <option>Long stay (a month or more)</option>
-        </select>
+        <Controller
+          control={control}
+          name="stay"
+          render={({ field: f }) => (
+            <Select id="c-stay" label="Apartment" value={f.value} onChange={f.onChange} options={['Not sure yet', ...stays.map((s) => s.name), 'Long stay (a month or more)']} />
+          )}
+        />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="c-message" className={label}>

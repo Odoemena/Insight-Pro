@@ -8,6 +8,7 @@ import { formatRange } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { SearchQuery, Stay } from '../../types'
 import { SearchBar } from '../booking/SearchBar'
+import { Select } from '../ui/Select'
 import { LazyStayMap } from './LazyStayMap'
 import { StayCard } from './StayCard'
 
@@ -70,14 +71,21 @@ export function StaysExplorer({ stays, initial }: Props) {
                 {dated ? `${formatRange(query.checkIn!, query.checkOut!)} · ${query.guests} guests` : `Jewellery Quarter, Birmingham · ${query.guests} guests`}
               </span>
             </h1>
-            <label className="flex items-center gap-2 text-sm text-muted">
-              Sort by
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-lg border border-line-strong bg-white px-3 font-semibold text-ink">
-                <option value="recommended">Recommended</option>
-                <option value="price">Price (lowest first)</option>
-                <option value="rating">Guest rating</option>
-              </select>
-            </label>
+            <div className="flex items-center gap-2 text-sm text-muted">
+              <span aria-hidden="true">Sort by</span>
+              <Select
+                size="sm"
+                ariaLabel="Sort by"
+                value={sort}
+                onChange={(v) => setSort(v as Sort)}
+                className="w-52"
+                options={[
+                  { value: 'recommended', label: 'Recommended' },
+                  { value: 'price', label: 'Price (lowest first)' },
+                  { value: 'rating', label: 'Guest rating' },
+                ]}
+              />
+            </div>
           </div>
 
           <div className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filters">

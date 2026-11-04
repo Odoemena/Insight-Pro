@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Link from 'next/link'
@@ -12,6 +12,7 @@ import { formatDate } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { ISODate, Stay } from '../../types'
 import { PhotoFrame } from '../ui/PhotoFrame'
+import { Select } from '../ui/Select'
 import { PriceBreakdown } from './PriceBreakdown'
 
 const schema = z.object({
@@ -42,6 +43,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
   const [preview, setPreview] = useState(false)
   const {
     register,
+    control,
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
@@ -111,14 +113,11 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
               {err(errors.phone?.message)}
             </div>
             <div>
-              <label htmlFor="arrival" className={label}>
-                Roughly when will you arrive?
-              </label>
-              <select id="arrival" {...register('arrival')} className={field}>
-                {ARRIVAL.map((a) => (
-                  <option key={a}>{a}</option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="arrival"
+                render={({ field: f }) => <Select id="arrival" label="Roughly when will you arrive?" value={f.value} onChange={f.onChange} options={ARRIVAL} />}
+              />
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="message" className={label}>
