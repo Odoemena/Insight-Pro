@@ -16,7 +16,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
   const checkout = pathname.startsWith('/book/')
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-page/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur-md">
       <Container className="flex h-[68px] items-center justify-between gap-6">
         <Logo />
         {!checkout && (
@@ -34,7 +34,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
                       }`}
                     >
                       {l.label}
-                      {active && <span className="absolute inset-x-3.5 -bottom-[15px] h-[3px] rounded-full bg-coral" />}
+                      {active && <span className="absolute inset-x-3.5 -bottom-[15px] h-[3px] rounded-full bg-amber" />}
                     </Link>
                   </li>
                 )

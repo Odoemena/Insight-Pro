@@ -1,6 +1,6 @@
 'use client'
 
-import { BedDouble, Car, Check, KeyRound, PawPrint, Star, Users } from 'lucide-react'
+import { ArrowUpRight, BedDouble, Car, Check, KeyRound, PawPrint, Star, Users } from 'lucide-react'
 import Link from 'next/link'
 import { formatMoney, freeCancellationUntil, fromPrice, quote, rangeProblem } from '../../lib/booking'
 import { formatDate } from '../../lib/dates'
@@ -39,42 +39,43 @@ export function StayCard({ stay, query, layout = 'grid', active, onHover, eager 
   const row = layout === 'row'
   const photos = stay.gallery.slice(0, PHOTOS_IN_CARD)
 
-  // Grid: an Airbnb-style card, photo first with the details underneath
+  // Grid: a grey tile with an amber price tag and a round arrow button
   if (!row) {
     return (
-      <Link href={href} onMouseEnter={() => onHover?.(stay.slug)} onMouseLeave={() => onHover?.(null)} className="group block">
+      <Link
+        href={href}
+        onMouseEnter={() => onHover?.(stay.slug)}
+        onMouseLeave={() => onHover?.(null)}
+        className="group block rounded-[28px] bg-surface p-2 transition-colors hover:bg-[#ebebe7]"
+      >
         <div className="relative">
-          <PhotoCarousel photos={photos} eager={eager} sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw" className="aspect-square w-full rounded-3xl" />
+          <PhotoCarousel photos={photos} eager={eager} sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-[22px]" />
+          <span className="absolute top-3 right-3 rounded-full bg-amber px-3 py-1 text-xs font-extrabold text-ink">
+            {price ? `${formatMoney(price.total)} total` : `${formatMoney(fromPrice(stay))}/night`}
+          </span>
           {stay.rating && stay.rating.score >= 4.5 && (
-            <span className="absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-ink shadow">Guest favourite</span>
+            <span className="absolute top-3 left-3 rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Guest favourite</span>
           )}
-          {problem && <span className="absolute top-3 right-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-danger shadow">Booked for your dates</span>}
+          {problem && <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-danger">Booked for your dates</span>}
         </div>
-        <div className="mt-3 flex items-start justify-between gap-3">
-          <h3 className="text-lg leading-tight font-bold">{stay.name}</h3>
-          {stay.rating && (
-            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-ink">
-              <Star className="h-4 w-4 fill-ink text-ink" /> {stay.rating.score.toFixed(2)}
-            </span>
-          )}
-        </div>
-        <p className="text-sm text-muted">
-          {stay.bedrooms} {stay.bedrooms === 1 ? 'bedroom' : 'bedrooms'} · {stay.beds} beds · sleeps {stay.guests}
-        </p>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="text-ink">
-            {price ? (
-              <>
-                <b>{formatMoney(price.total)}</b> <span className="text-muted">total</span>
-              </>
-            ) : (
-              <>
-                <b>{formatMoney(fromPrice(stay))}</b> <span className="text-muted">night</span>
-              </>
-            )}
-          </p>
-          <span className="inline-flex h-9 items-center rounded-full bg-coral px-4 text-sm font-bold text-white transition-colors group-hover:bg-coral-hover">
+        <div className="flex flex-wrap items-end justify-between gap-3 p-3">
+          <div className="min-w-0">
+            <h3 className="text-lg leading-tight font-bold">{stay.name}</h3>
+            <p className="mt-0.5 text-sm whitespace-nowrap text-muted">
+              {stay.bedrooms} bed · {stay.guests} guests
+              {stay.rating && (
+                <>
+                  {' '}
+                  · <Star className="inline h-3.5 w-3.5 -translate-y-px fill-amber text-amber" /> {stay.rating.score.toFixed(1)}
+                </>
+              )}
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink py-1 pr-1 pl-4 text-sm font-bold text-white">
             {price ? 'Book now' : 'Check dates'}
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber text-ink transition-transform group-hover:rotate-45">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
           </span>
         </div>
       </Link>

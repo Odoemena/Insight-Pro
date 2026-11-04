@@ -26,7 +26,7 @@ export default function ContactPage() {
         <ul className="space-y-5">
           {rows.map((r) => (
             <li key={r.label} className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-coral">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-amber">
                 <r.icon className="h-5 w-5" strokeWidth={1.7} />
               </span>
               <span>

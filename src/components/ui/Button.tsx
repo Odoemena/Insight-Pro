@@ -5,11 +5,13 @@ import Link from 'next/link'
  * `book` (coral) is kept for actions that move a guest towards booking, so it is always
  * obvious what to press next. `primary` (near-black) is for other main actions.
  */
-type Variant = 'book' | 'primary' | 'outline' | 'ghost' | 'white'
+type Variant = 'book' | 'amber' | 'primary' | 'outline' | 'ghost' | 'white'
 type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
   book: 'bg-coral text-white hover:bg-coral-hover',
+  /** For dark backgrounds, where the black booking colour would disappear */
+  amber: 'bg-amber text-ink hover:bg-amber-hover',
   primary: 'bg-ink text-white hover:bg-ink-soft',
   outline: 'border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white',
   ghost: 'text-ink underline-offset-4 hover:underline',

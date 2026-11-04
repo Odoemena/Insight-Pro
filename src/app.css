@@ -1,30 +1,34 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Sunlit: warm cream surfaces, near-black text and a bright coral for every booking action */
-  --color-coral: #ff5a3c;
-  --color-coral-hover: #ec4526;
-  --color-coral-tint: #ffebe5;
-  --color-ink: #1f1a17;
-  --color-ink-soft: #3a332e;
+  /*
+   * Bold: crisp white and black with a vivid amber. Booking actions are black pills (the
+   * 'coral' token name is kept so components are shared with the Sunlit version).
+   */
+  --color-coral: #0b0b0f;
+  --color-coral-hover: #26262d;
+  --color-coral-tint: #ffefc7;
+  --color-amber: #ffb21e;
+  --color-amber-hover: #f2a30c;
+  --color-ink: #0b0b0f;
+  --color-ink-soft: #26262d;
   /* Star ratings */
-  --color-gold: #f5a524;
-  /* The logo's own colours, kept for the brand mark */
+  --color-gold: #ffb21e;
   --color-brand-navy: #101b37;
   --color-brand-gold: #d2a15f;
 
-  --color-page: #fffaf5;
-  --color-cream: #fff3e8;
-  --color-surface: #fff3e8;
-  --color-line: #f0e4d8;
-  --color-line-strong: #ddcdbd;
-  --color-text: #4a423c;
-  --color-muted: #857a72;
-  --color-ok: #17803d;
-  --color-ok-tint: #e7f6ec;
+  --color-page: #ffffff;
+  --color-cream: #f3f3f1;
+  --color-surface: #f3f3f1;
+  --color-line: #e8e8e4;
+  --color-line-strong: #d4d4cf;
+  --color-text: #3f3f46;
+  --color-muted: #71717a;
+  --color-ok: #15803d;
+  --color-ok-tint: #e8f6ec;
   --color-danger: #c62a1a;
 
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-display: var(--font-syne), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -61,11 +65,11 @@
   }
 
   ::selection {
-    @apply bg-coral text-white;
+    @apply bg-amber text-ink;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-coral);
+    outline: 2px solid var(--color-amber);
     outline-offset: 2px;
     border-radius: 8px;
   }
@@ -90,7 +94,7 @@
 
 /* The map tiles are softened so the price pins stand out */
 .stay-map .leaflet-tile-pane {
-  filter: grayscale(0.35) sepia(0.12) brightness(1.03) contrast(0.95);
+  filter: grayscale(1) brightness(1.06) contrast(0.92);
 }
 .stay-map .leaflet-control-attribution {
   @apply bg-white/85 text-[10px];

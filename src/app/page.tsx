@@ -9,6 +9,7 @@ import { PhotoFrame } from '../components/ui/PhotoFrame'
 import { faqs } from '../content/pages'
 import { nearby, site } from '../content/site'
 import { overallRating, stays } from '../content/stays'
+import { formatMoney, fromPrice } from '../lib/booking'
 
 const steps = [
   { icon: CalendarDays, title: 'Choose your dates', body: 'Pop your check-in, check-out and guests into the search. Every apartment shows if it is free, and the full price.' },
@@ -17,10 +18,10 @@ const steps = [
 ]
 
 const reasons = [
-  { icon: BadgePoundSterling, title: 'No booking fees', body: 'Booking sites add service fees at checkout. We don’t, so the same apartment costs you less.', tint: 'bg-[#FFE3D6]' },
-  { icon: CalendarCheck, title: 'Free cancellation', body: `Change of plans? Cancel up to ${site.freeCancellationDays} days before check-in for a full refund.`, tint: 'bg-[#E3F1E6]' },
-  { icon: Lock, title: 'Secure payment', body: 'Card, Apple Pay or Google Pay through Stripe. Pay in full or with a deposit.', tint: 'bg-[#E4ECFB]' },
-  { icon: Headset, title: 'Real people', body: 'Questions before or during your stay go straight to the team who look after your apartment.', tint: 'bg-[#FFF0C9]' },
+  { icon: BadgePoundSterling, title: 'No booking fees', body: 'Booking sites add service fees at checkout. We don’t, so the same apartment costs you less.', tint: 'bg-amber' },
+  { icon: CalendarCheck, title: 'Free cancellation', body: `Change of plans? Cancel up to ${site.freeCancellationDays} days before check-in for a full refund.`, tint: 'bg-surface' },
+  { icon: Lock, title: 'Secure payment', body: 'Card, Apple Pay or Google Pay through Stripe. Pay in full or with a deposit.', tint: 'bg-surface' },
+  { icon: Headset, title: 'Real people', body: 'Questions before or during your stay go straight to the team who look after your apartment.', tint: 'bg-coral-tint' },
 ]
 
 // Hero photo: Unsplash (photographer Deborah Cortelazzi), free to use under the Unsplash License
@@ -36,23 +37,50 @@ export default function Home() {
   return (
     <>
       {/* ---------- Hero with search ---------- */}
-      <section className="px-3 pt-3 sm:px-5">
-        <div className="relative">
-          {/* Only the photo layer is clipped to the rounded corners, so the date picker can open below the hero */}
-          <div className="absolute inset-0 overflow-hidden rounded-[32px] bg-ink">
-            <PhotoFrame photo={heroPhoto} eager sizes="100vw" className="object-[50%_55%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-          </div>
-          <Container className="relative flex min-h-[600px] flex-col justify-end pt-28 pb-6 sm:min-h-[640px] sm:pb-8">
-            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/20 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
-              <Star className="h-4 w-4 fill-gold text-gold" /> {overallRating.score.toFixed(1)} from {overallRating.count} guest reviews
+      <section className="mx-auto max-w-[1400px] px-3 pt-3 sm:px-5">
+        {/* A mosaic: the headline block, three photos and the rating tile */}
+        <div className="grid gap-3 lg:grid-cols-12 lg:grid-rows-[280px_280px]">
+          <div className="flex flex-col justify-between gap-10 rounded-[28px] bg-amber p-7 sm:p-9 lg:col-span-5 lg:row-span-2">
+            <p className="inline-flex items-center gap-2 text-sm font-bold tracking-widest text-ink uppercase">
+              <MapPin className="h-4 w-4" /> {site.area} · {site.city}
             </p>
-            <h1 className="mt-4 max-w-3xl text-[2.9rem] leading-[0.95] font-extrabold !text-white sm:text-7xl">Your home in the heart of Birmingham.</h1>
-            <p className="mt-4 max-w-xl text-lg text-white/90">Stylish apartments in the Jewellery Quarter. Free parking, self check-in and no booking fees.</p>
-            <div className="mt-7 max-w-4xl">
-              <SearchBar size="hero" />
+            <div>
+              <h1 className="text-[3.4rem] leading-[0.9] font-extrabold uppercase sm:text-7xl">
+                Stay like
+                <br />a local.
+              </h1>
+              <p className="mt-5 max-w-sm text-lg font-medium text-ink">Design-led apartments with free parking and self check-in. No booking fees, ever.</p>
             </div>
-          </Container>
+          </div>
+          <div className="relative h-60 overflow-hidden rounded-[28px] sm:h-72 lg:col-span-4 lg:h-auto">
+            <PhotoFrame photo={heroPhoto} eager sizes="(min-width: 1024px) 460px, 100vw" />
+          </div>
+          <Link href={`/stays/${stays[0].slug}`} className="group relative hidden overflow-hidden rounded-[28px] sm:block sm:h-72 lg:col-span-3 lg:h-auto">
+            <PhotoFrame photo={stays[0].gallery[1]} eager sizes="(min-width: 1024px) 340px, 50vw" className="transition-transform duration-700 group-hover:scale-105" />
+            <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-ink">
+              {stays[0].name} · from {formatMoney(fromPrice(stays[0]))}
+            </span>
+          </Link>
+          <Link href={`/stays/${stays[2].slug}`} className="group relative hidden overflow-hidden rounded-[28px] sm:block sm:h-72 lg:col-span-3 lg:h-auto">
+            <PhotoFrame photo={stays[2].cover} eager sizes="(min-width: 1024px) 340px, 50vw" className="transition-transform duration-700 group-hover:scale-105" />
+            <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-ink">
+              {stays[2].name} · from {formatMoney(fromPrice(stays[2]))}
+            </span>
+          </Link>
+          <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-ink p-7 text-white lg:col-span-4">
+            <p className="flex items-end gap-3">
+              <span className="font-display text-7xl leading-none font-extrabold">{overallRating.score.toFixed(1)}</span>
+              <span className="mb-1 text-sm text-white/70">from {overallRating.count} guest reviews</span>
+            </p>
+            <div className="flex gap-1">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star key={i} className="h-6 w-6 fill-amber text-amber" />
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="relative z-10 mt-3">
+          <SearchBar size="hero" />
         </div>
       </section>
 
@@ -143,7 +171,7 @@ export default function Home() {
               </span>
             </p>
             <p className="mt-3 text-lg text-white/80">Average guest rating from {overallRating.count} reviews of our apartments on Airbnb.</p>
-            <ButtonLink to="/stays" variant="book" className="mt-6">
+            <ButtonLink to="/stays" variant="amber" className="mt-6">
               Find your dates
             </ButtonLink>
           </div>

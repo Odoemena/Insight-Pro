@@ -40,7 +40,7 @@ export function ContactForm() {
   if (done) {
     return (
       <div role="status" className="rounded-2xl border border-line bg-white p-10 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink text-coral">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink text-amber">
           <Check className="h-6 w-6" />
         </span>
         <p className="mt-5 text-2xl font-extrabold text-ink">Thank you</p>

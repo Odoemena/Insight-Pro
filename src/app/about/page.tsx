@@ -45,7 +45,7 @@ export default function AboutPage() {
             const Icon = icons[i % icons.length]
             return (
               <div key={v.title} className="rounded-2xl border border-line p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-coral">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-amber">
                   <Icon className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 font-bold">{v.title}</h3>

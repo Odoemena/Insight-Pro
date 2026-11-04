@@ -30,7 +30,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {footerLinks.map((l) => (
                 <li key={l.to}>
-                  <Link href={l.to} className="hover:text-coral">
+                  <Link href={l.to} className="hover:text-amber">
                     {l.label}
                   </Link>
                 </li>
@@ -42,7 +42,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {policyLinks.map((l) => (
                 <li key={l.to}>
-                  <Link href={l.to} className="hover:text-coral">
+                  <Link href={l.to} className="hover:text-amber">
                     {l.label}
                   </Link>
                 </li>
@@ -53,33 +53,33 @@ export function Footer() {
             <h2 className="text-sm font-bold text-white">Contact</h2>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2.5 hover:text-coral">
-                  <Mail className="h-4 w-4 text-coral" /> {site.email}
+                <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2.5 hover:text-amber">
+                  <Mail className="h-4 w-4 text-amber" /> {site.email}
                 </a>
               </li>
               {site.phone && (
                 <li>
-                  <a href={`tel:${site.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2.5 hover:text-coral">
-                    <Phone className="h-4 w-4 text-coral" /> {site.phone}
+                  <a href={`tel:${site.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2.5 hover:text-amber">
+                    <Phone className="h-4 w-4 text-amber" /> {site.phone}
                   </a>
                 </li>
               )}
               {site.whatsapp && (
                 <li>
-                  <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-coral">
-                    <MessageCircle className="h-4 w-4 text-coral" /> WhatsApp
+                  <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-amber">
+                    <MessageCircle className="h-4 w-4 text-amber" /> WhatsApp
                   </a>
                 </li>
               )}
               {site.instagram && (
                 <li>
-                  <a href={site.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-coral">
-                    <AtSign className="h-4 w-4 text-coral" /> Instagram
+                  <a href={site.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-amber">
+                    <AtSign className="h-4 w-4 text-amber" /> Instagram
                   </a>
                 </li>
               )}
               <li className="inline-flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-coral" /> {site.area}, {site.city}
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber" /> {site.area}, {site.city}
               </li>
             </ul>
           </div>
