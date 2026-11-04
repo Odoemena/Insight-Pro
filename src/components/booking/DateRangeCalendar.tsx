@@ -62,7 +62,7 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
 
   return (
     <div className={className}>
-      <p className="mb-4 text-[0.95rem] font-bold text-ink" aria-live="polite">
+      <p className="mb-3 text-sm font-bold text-ink" aria-live="polite">
         {prompt}
       </p>
       <div className="relative">
@@ -71,33 +71,33 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
           onClick={() => shift(-1)}
           disabled={atStart}
           aria-label="Previous month"
-          className="absolute top-0 left-0 flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink hover:border-ink disabled:opacity-30 disabled:hover:border-line"
+          className="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink hover:border-ink disabled:opacity-30 disabled:hover:border-line"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-4 w-4" />
         </button>
         <button
           type="button"
           onClick={() => shift(1)}
           aria-label="Next month"
-          className="absolute top-0 right-0 flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink hover:border-ink"
+          className="absolute top-0 right-0 flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink hover:border-ink"
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight className="h-4 w-4" />
         </button>
 
-        <div className={`grid gap-8 ${months === 2 ? 'md:grid-cols-2' : ''}`}>
+        <div className={`grid gap-6 ${months === 2 ? 'md:grid-cols-2' : ''}`}>
           {Array.from({ length: months }, (_, i) => {
             const d = new Date(view.y, view.m + i, 1)
             return (
               <div key={i} className={i > 0 ? 'hidden md:block' : ''}>
-                <p className="flex h-9 items-center justify-center font-bold text-ink">{formatMonth(d)}</p>
-                <div className="mt-3 grid grid-cols-7 text-center text-xs font-semibold text-muted">
+                <p className="flex h-8 items-center justify-center text-sm font-bold text-ink">{formatMonth(d)}</p>
+                <div className="mt-2 grid grid-cols-7 text-center text-[0.7rem] font-semibold text-muted">
                   {WEEKDAYS.map((w) => (
                     <span key={w} className="py-1">
                       {w}
                     </span>
                   ))}
                 </div>
-                <div className="mt-1 grid grid-cols-7 gap-y-1" onMouseLeave={() => setHover(null)}>
+                <div className="grid grid-cols-7 gap-y-0.5" onMouseLeave={() => setHover(null)}>
                   {monthGrid(d.getFullYear(), d.getMonth()).map((iso, k) => {
                     if (!iso) return <span key={`b${k}`} />
                     const past = iso < now
@@ -119,7 +119,7 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
                         onMouseEnter={() => setHover(iso)}
                         aria-pressed={isStart || isEnd}
                         aria-label={`${formatDate(iso, 'long')}, ${status}${price ? `, £${price} a night` : ''}${isStart ? ', check-in' : ''}${isEnd && checkOut ? ', check-out' : ''}`}
-                        className={`flex flex-col items-center justify-center rounded-lg tabular-nums transition-colors ${stay ? 'h-12' : 'h-10'} ${
+                        className={`flex flex-col items-center justify-center rounded-lg tabular-nums transition-colors ${stay ? 'h-10' : 'h-9'} ${
                           isStart || isEnd
                             ? 'bg-navy text-white'
                             : inRange
@@ -131,9 +131,9 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
                                   : 'text-muted/40'
                         }`}
                       >
-                        <span className="text-sm font-semibold">{fromISO(iso).getDate()}</span>
+                        <span className="text-[0.8rem] leading-tight font-semibold">{fromISO(iso).getDate()}</span>
                         {price !== null && (selectable || inRange || isStart) && (
-                          <span className={`text-[0.62rem] leading-tight ${isStart || isEnd ? 'text-white/80' : 'text-muted'}`}>£{price}</span>
+                          <span className={`text-[0.58rem] leading-none ${isStart || isEnd ? 'text-white/80' : 'text-muted'}`}>£{price}</span>
                         )}
                       </button>
                     )
@@ -145,7 +145,7 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs">
         <div className="flex items-center gap-4 text-muted">
           {stay && (
             <>
@@ -161,12 +161,12 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
             type="button"
             onClick={() => onChange({})}
             disabled={!checkIn}
-            className="h-10 rounded-lg px-3 font-bold text-ink underline underline-offset-4 disabled:no-underline disabled:opacity-40"
+            className="h-9 rounded-lg px-2 text-sm font-bold text-ink underline underline-offset-4 disabled:no-underline disabled:opacity-40"
           >
             Clear dates
           </button>
           {onDone && (
-            <button type="button" onClick={onDone} className="h-10 rounded-lg bg-navy px-5 font-bold text-white hover:bg-navy-soft">
+            <button type="button" onClick={onDone} className="h-9 rounded-lg bg-navy px-4 text-sm font-bold text-white hover:bg-navy-soft">
               Done
             </button>
           )}

@@ -76,7 +76,7 @@ export function BookingCard({ stay, range, onRange, guests, onGuests }: Props) {
             </span>
             <span className={`mt-0.5 block text-sm ${checkOut ? 'font-semibold text-ink' : 'text-muted'}`}>{checkOut ? formatDate(checkOut, 'medium') : 'Add date'}</span>
           </button>
-          <Popover open={open === 'dates'} onClose={close} anchor={datesRef} title="Select your dates" align="right" className="w-[720px] max-w-[calc(100vw-2.5rem)]">
+          <Popover open={open === 'dates'} onClose={close} anchor={datesRef} title="Select your dates" align="right" className="w-[600px] max-w-[calc(100vw-2.5rem)]">
             <DateRangeCalendar stay={stay} value={range} onChange={onRange} onDone={close} />
           </Popover>
         </div>

@@ -69,7 +69,7 @@ export function SearchBar({ initial, onSearch, size = 'compact' }: Props) {
             <span className={value(range.checkOut)}>{range.checkOut ? formatDate(range.checkOut, 'medium') : 'Add date'}</span>
           </span>
         </button>
-        <Popover open={open === 'dates'} onClose={close} anchor={datesRef} title="Select your dates" className="w-[720px] max-w-[calc(100vw-2.5rem)]">
+        <Popover open={open === 'dates'} onClose={close} anchor={datesRef} title="Select your dates" className="w-[600px] max-w-[calc(100vw-2.5rem)]">
           <DateRangeCalendar value={range} onChange={changeRange} onDone={() => setOpen(range.checkIn && range.checkOut ? 'guests' : null)} />
         </Popover>
       </div>
