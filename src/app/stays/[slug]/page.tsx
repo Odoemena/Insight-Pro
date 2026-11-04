@@ -12,6 +12,7 @@ import { nearby, site } from '../../../content/site'
 import { findStay, stays } from '../../../content/stays'
 import { formatMoney, fromPrice } from '../../../lib/booking'
 import { readSearch } from '../../../lib/search'
+import { Stars } from '../../../components/ui/Stars'
 import type { AmenityKey } from '../../../types'
 
 type Props = {
@@ -156,11 +157,7 @@ export default async function StayPage({ params, searchParams }: Props) {
                   <div className="mt-5 flex items-center gap-4">
                     <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ink text-2xl font-extrabold text-white">{stay.rating.score.toFixed(1)}</span>
                     <div>
-                      <p className="flex gap-0.5">
-                        {[0, 1, 2, 3, 4].map((i) => (
-                          <Star key={i} className={`h-4 w-4 ${i < Math.round(stay.rating!.score) ? 'fill-gold text-gold' : 'text-line-strong'}`} />
-                        ))}
-                      </p>
+                      <Stars score={stay.rating.score} size="h-4 w-4" />
                       <p className="mt-1 text-sm text-text">
                         {stay.rating.count} reviews on {stay.rating.source}
                       </p>

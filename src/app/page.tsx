@@ -9,6 +9,7 @@ import { PhotoFrame } from '../components/ui/PhotoFrame'
 import { faqs } from '../content/pages'
 import { nearby, site } from '../content/site'
 import { overallRating, stays } from '../content/stays'
+import { Stars } from '../components/ui/Stars'
 import { formatMoney, fromPrice } from '../lib/booking'
 
 const steps = [
@@ -78,11 +79,7 @@ export default function Home() {
               <span className="font-display text-7xl leading-none font-extrabold">{overallRating.score.toFixed(1)}</span>
               <span className="mb-1 text-sm text-white/70">from {overallRating.count} guest reviews</span>
             </p>
-            <div className="flex gap-1">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Star key={i} className="h-6 w-6 fill-amber text-amber" />
-              ))}
-            </div>
+            <Stars score={overallRating.score} size="h-6 w-6" empty="dark" />
           </div>
         </div>
         <div className="relative z-10 mt-3">
@@ -170,11 +167,7 @@ export default function Home() {
           <div>
             <p className="flex items-end gap-3">
               <span className="font-display text-7xl font-extrabold">{overallRating.score.toFixed(1)}</span>
-              <span className="mb-3 flex gap-0.5">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="h-5 w-5 fill-gold text-gold" />
-                ))}
-              </span>
+              <Stars score={overallRating.score} empty="dark" className="mb-3" />
             </p>
             <p className="mt-3 text-lg text-white/80">Average guest rating from {overallRating.count} reviews of our apartments on Airbnb.</p>
             <ButtonLink to="/stays" variant="amber" className="mt-6">
