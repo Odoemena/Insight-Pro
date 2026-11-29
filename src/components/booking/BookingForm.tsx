@@ -6,10 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Link from 'next/link'
 import { CalendarCheck, CalendarDays, Lock, Users } from 'lucide-react'
-import { site } from '../../content/site'
-import { formatMoney, freeCancellationUntil, quote, rangeProblem } from '../../lib/booking'
+import { formatMoney, freeCancellationUntil, policyOf, quote, rangeProblem } from '../../lib/booking'
 import { formatDate } from '../../lib/dates'
 import { searchString } from '../../lib/search'
+import { startCheckout } from '../../server/actions/checkout'
 import type { ISODate, Stay } from '../../types'
 import { PhotoFrame } from '../ui/PhotoFrame'
 import { Select } from '../ui/Select'
@@ -39,8 +39,8 @@ type Props = { stay: Stay; checkIn: ISODate; checkOut: ISODate; guests: number }
 export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
   const problem = rangeProblem(stay, checkIn, checkOut)
   const q = quote(stay, checkIn, checkOut)
-  const freeUntil = freeCancellationUntil(checkIn)
-  const [preview, setPreview] = useState(false)
+  const freeUntil = freeCancellationUntil(checkIn, stay)
+  const [failure, setFailure] = useState<string | null>(null)
   const {
     register,
     control,
@@ -54,9 +54,12 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
   const payment = watch('payment')
   const payNow = payment === 'deposit' && q.depositAllowed ? q.deposit : q.total
 
-  const onSubmit = handleSubmit(async () => {
-    // STAGE 3: create the booking, hold the dates and open Stripe Checkout here
-    setPreview(true)
+  const onSubmit = handleSubmit(async ({ terms: _terms, ...v }) => {
+    setFailure(null)
+    // Holds the dates, then sends the guest to Stripe's payment page
+    const res = await startCheckout({ ...v, staySlug: stay.slug, checkIn, checkOut, guests }).catch(() => ({ error: 'Something went wrong. Nothing has been charged; please try again.' }))
+    if ('url' in res) window.location.assign(res.url)
+    else setFailure(res.error)
   })
 
   const field = 'h-12 w-full rounded-2xl border border-line-strong bg-white px-4 text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink'
@@ -137,13 +140,13 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
                 value="deposit"
                 register={register}
                 checked={payment === 'deposit'}
-                title={`Pay a ${Math.round(site.depositShare * 100)}% deposit`}
+                title={`Pay a ${Math.round(policyOf(stay).depositShare * 100)}% deposit`}
                 amount={formatMoney(q.deposit)}
                 note={`The balance of ${formatMoney(q.total - q.deposit)} is taken automatically on ${formatDate(q.balanceDue, 'long')}.`}
               />
             ) : (
               <p className="rounded-xl bg-surface px-4 py-3 text-sm text-text">
-                As your stay is less than {site.balanceDaysBefore} days away, it is paid in full when you book.
+                As your stay is less than {policyOf(stay).balanceDaysBefore} days away, it is paid in full when you book.
               </p>
             )}
           </div>
@@ -184,9 +187,9 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
             <Lock className="h-4 w-4" /> Continue to secure payment · {formatMoney(payNow)}
           </button>
           <p className="mt-3 text-center text-sm text-muted">Next you pay on Stripe’s secure page. Your dates are held for you while you pay.</p>
-          {preview && (
-            <p role="status" className="mt-4 rounded-xl border border-coral bg-coral-tint px-4 py-3 text-sm text-ink">
-              Preview: online payment is connected in the next stage. Your details are valid and nothing has been charged.
+          {failure && (
+            <p role="alert" className="mt-4 rounded-xl border border-coral bg-coral-tint px-4 py-3 text-sm text-ink">
+              {failure}
             </p>
           )}
         </div>
@@ -212,7 +215,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
                   {formatDate(checkIn, 'medium')} – {formatDate(checkOut, 'medium')}
                 </dd>
                 <dd className="text-muted">
-                  {q.nights} nights · check-in from {site.checkInFrom}
+                  {q.nights} nights · check-in from {policyOf(stay).checkInFrom}
                 </dd>
               </div>
             </div>

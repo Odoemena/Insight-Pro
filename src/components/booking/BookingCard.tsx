@@ -3,8 +3,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { CalendarCheck, CalendarDays, ChevronDown, ShieldCheck, Star, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { site } from '../../content/site'
-import { formatMoney, freeCancellationUntil, fromPrice, quote, rangeProblem } from '../../lib/booking'
+import { formatMoney, freeCancellationUntil, fromPrice, policyOf, quote, rangeProblem } from '../../lib/booking'
 import { formatDate } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { Stay } from '../../types'
@@ -31,7 +30,7 @@ export function BookingCard({ stay, range, onRange, guests, onGuests }: Props) {
   const { checkIn, checkOut } = range
   const problem = checkIn && checkOut ? rangeProblem(stay, checkIn, checkOut) : null
   const q = checkIn && checkOut && !problem ? quote(stay, checkIn, checkOut) : null
-  const freeUntil = q ? freeCancellationUntil(checkIn!) : null
+  const freeUntil = q ? freeCancellationUntil(checkIn!, stay) : null
 
   const reserve = () => {
     if (!q) return setOpen('dates')
@@ -121,7 +120,7 @@ export function BookingCard({ stay, range, onRange, guests, onGuests }: Props) {
           <PriceBreakdown q={q} className="mt-5" />
           {q.depositAllowed && (
             <p className="mt-3 text-sm text-muted">
-              Or pay a {Math.round(site.depositShare * 100)}% deposit of {formatMoney(q.deposit)} today and the rest later.
+              Or pay a {Math.round(policyOf(stay).depositShare * 100)}% deposit of {formatMoney(q.deposit)} today and the rest later.
             </p>
           )}
         </>

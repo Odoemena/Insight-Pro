@@ -34,7 +34,7 @@ export function StayCard({ stay, query, layout = 'grid', active, onHover, eager 
   const dated = query?.checkIn && query.checkOut ? { checkIn: query.checkIn, checkOut: query.checkOut } : null
   const problem = dated ? rangeProblem(stay, dated.checkIn, dated.checkOut) : null
   const price = dated && !problem ? quote(stay, dated.checkIn, dated.checkOut) : null
-  const freeUntil = dated && !problem ? freeCancellationUntil(dated.checkIn) : null
+  const freeUntil = dated && !problem ? freeCancellationUntil(dated.checkIn, stay) : null
   const href = `/stays/${stay.slug}${searchString(query ?? {})}${dated && !problem ? '' : '#availability'}`
   const row = layout === 'row'
   const photos = stay.gallery.slice(0, PHOTOS_IN_CARD)

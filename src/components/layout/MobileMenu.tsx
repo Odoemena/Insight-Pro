@@ -5,14 +5,14 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronRight, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { footerLinks, site } from '../../content/site'
+import { footerLinks } from '../../content/site'
 import { useScrollLock } from '../../lib/scrollLock'
 import { ButtonLink } from '../ui/Button'
 import { Logo } from '../ui/Logo'
 
-type Props = { open: boolean; onClose: () => void }
+type Props = { open: boolean; onClose: () => void; email: string }
 
-export function MobileMenu({ open, onClose }: Props) {
+export function MobileMenu({ open, onClose, email }: Props) {
   const pathname = usePathname() ?? '/'
   useScrollLock(open)
 
@@ -65,8 +65,8 @@ export function MobileMenu({ open, onClose }: Props) {
             </ButtonLink>
             <p className="text-center text-sm text-muted">
               Questions?{' '}
-              <a href={`mailto:${site.email}`} className="font-semibold text-ink underline">
-                {site.email}
+              <a href={`mailto:${email}`} className="font-semibold text-ink underline">
+                {email}
               </a>
             </p>
           </div>

@@ -9,3 +9,6 @@ photos/
 
 .vercel
 supabase/.temp
+
+# Admin data (bookings, guests, uploads) for the stage 1 store; never commit it
+/data/

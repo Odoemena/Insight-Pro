@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import { AtSign, Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { footerLinks, policyLinks, site } from '../../content/site'
+import type { Settings } from '../../types'
 import { NewsletterForm } from '../shared/NewsletterForm'
 import { Container } from '../ui/Container'
 import { Logo } from '../ui/Logo'
 
-export function Footer() {
+/** `business` is the contact details from the admin Settings */
+export function Footer({ business }: { business: Settings['business'] }) {
   return (
     <footer className="mt-20">
       {/* Sign-up for offers (with consent, as UK rules require) */}
@@ -53,27 +55,27 @@ export function Footer() {
             <h2 className="text-sm font-bold text-white">Contact</h2>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2.5 hover:text-coral">
-                  <Mail className="h-4 w-4 text-coral" /> {site.email}
+                <a href={`mailto:${business.email}`} className="inline-flex items-center gap-2.5 hover:text-coral">
+                  <Mail className="h-4 w-4 text-coral" /> {business.email}
                 </a>
               </li>
-              {site.phone && (
+              {business.phone && (
                 <li>
-                  <a href={`tel:${site.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2.5 hover:text-coral">
-                    <Phone className="h-4 w-4 text-coral" /> {site.phone}
+                  <a href={`tel:${business.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2.5 hover:text-coral">
+                    <Phone className="h-4 w-4 text-coral" /> {business.phone}
                   </a>
                 </li>
               )}
-              {site.whatsapp && (
+              {business.whatsapp && (
                 <li>
-                  <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-coral">
+                  <a href={`https://wa.me/${business.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-coral">
                     <MessageCircle className="h-4 w-4 text-coral" /> WhatsApp
                   </a>
                 </li>
               )}
-              {site.instagram && (
+              {business.instagram && (
                 <li>
-                  <a href={site.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-coral">
+                  <a href={business.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-coral">
                     <AtSign className="h-4 w-4 text-coral" /> Instagram
                   </a>
                 </li>

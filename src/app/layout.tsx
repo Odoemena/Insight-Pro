@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Inter } from 'next/font/google'
 import '../app.css'
-import { Footer } from '../components/layout/Footer'
-import { SiteChrome } from '../components/layout/SiteChrome'
 import { site } from '../content/site'
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-bricolage', display: 'swap' })
@@ -31,8 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className={`${display.variable} ${sans.variable}`}>
       <body>
-        <SiteChrome>{children}</SiteChrome>
-        <Footer />
+        {children}
       </body>
     </html>
   )

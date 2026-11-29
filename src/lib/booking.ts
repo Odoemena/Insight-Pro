@@ -1,11 +1,21 @@
 import { site } from '../content/site'
-import type { ISODate, Stay } from '../types'
+import type { ISODate, Policy, Stay } from '../types'
 import { addDays, daysBetween, isWeekendNight, nightsOf, today } from './dates'
 
 /*
  * Availability and prices for a stay. The same rules run again on the server when payment
  * starts, so a tampered browser can never book taken dates or change a price.
  */
+
+/** The booking rules for a stay: its own (Settings plus any override) or the built-in defaults */
+export const policyOf = (stay?: Pick<Stay, 'policy'>): Policy =>
+  stay?.policy ?? {
+    checkInFrom: site.checkInFrom,
+    checkOutBy: site.checkOutBy,
+    depositShare: site.depositShare,
+    balanceDaysBefore: site.balanceDaysBefore,
+    freeCancellationDays: site.freeCancellationDays,
+  }
 
 /** True if the night starting on this date is already taken */
 export function isNightBooked(stay: Stay, night: ISODate) {
@@ -66,29 +76,32 @@ export function quote(stay: Stay, checkIn: ISODate, checkOut: ISODate): Quote {
   lines.sort((a, b) => a.rate - b.rate)
   const accommodation = rates.reduce((a, b) => a + b, 0)
   const total = accommodation + stay.pricing.cleaningFee
-  const balanceDue = addDays(checkIn, -site.balanceDaysBefore)
+  const policy = policyOf(stay)
+  const balanceDue = addDays(checkIn, -policy.balanceDaysBefore)
   return {
     nights: nights.length,
     lines,
     accommodation,
     cleaningFee: stay.pricing.cleaningFee,
     total,
-    deposit: Math.round(total * site.depositShare * 100) / 100,
+    deposit: Math.round(total * policy.depositShare * 100) / 100,
     depositAllowed: balanceDue > today(),
     balanceDue,
   }
 }
 
 /** Last day to cancel for a full refund, or null if that has already passed */
-export function freeCancellationUntil(checkIn: ISODate): ISODate | null {
-  const until = addDays(checkIn, -site.freeCancellationDays)
+export function freeCancellationUntil(checkIn: ISODate, stay?: Pick<Stay, 'policy'>): ISODate | null {
+  const until = addDays(checkIn, -policyOf(stay).freeCancellationDays)
   return until >= today() ? until : null
 }
 
 /** The lowest nightly price, for "from £95" */
 export const fromPrice = (stay: Stay) => Math.min(stay.pricing.nightly, stay.pricing.weekend ?? Infinity, ...(stay.pricing.seasons ?? []).map((s) => s.nightly))
 
-const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 0, maximumFractionDigits: 2 })
+const wholePounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 0, maximumFractionDigits: 0 })
+const withPence = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const money = { format: (n: number) => (Math.abs(n - Math.round(n)) < 0.005 ? wholePounds : withPence).format(n) }
 
 /** "£95" or "£95.50" */
 export const formatMoney = (amount: number) => money.format(amount)

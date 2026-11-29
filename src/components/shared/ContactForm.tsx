@@ -5,7 +5,6 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Check } from 'lucide-react'
-import { stays } from '../../content/stays'
 import { sendMessage } from '../../services/forms'
 import { Select } from '../ui/Select'
 
@@ -19,7 +18,7 @@ const schema = z.object({
 
 type Values = z.input<typeof schema>
 
-export function ContactForm() {
+export function ContactForm({ stayNames }: { stayNames: string[] }) {
   const [done, setDone] = useState(false)
   const [failed, setFailed] = useState(false)
   const {
@@ -82,7 +81,7 @@ export function ContactForm() {
           control={control}
           name="stay"
           render={({ field: f }) => (
-            <Select id="c-stay" label="Apartment" value={f.value} onChange={f.onChange} options={['Not sure yet', ...stays.map((s) => s.name), 'Long stay (a month or more)']} />
+            <Select id="c-stay" label="Apartment" value={f.value} onChange={f.onChange} options={['Not sure yet', ...stayNames, 'Long stay (a month or more)']} />
           )}
         />
       </div>
