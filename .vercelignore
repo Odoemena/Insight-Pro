@@ -3,3 +3,5 @@ node_modules
 photos
 .env*.local
 .git
+data
+.next-prod
