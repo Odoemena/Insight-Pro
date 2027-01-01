@@ -86,7 +86,11 @@ export default async function CalendarPage({ searchParams }: Props) {
 
             {db.stays.map((s) => {
               const bookings = db.bookings.filter((b) => b.staySlug === s.slug && holdsDates(b) && b.checkIn < to && b.checkOut > from)
-              const blocks = db.blocks.filter((b) => b.staySlug === s.slug && b.from < to && b.to > from)
+              // Blocked dates, plus nights booked on Airbnb (from the property's calendar sync)
+              const blocks = [
+                ...db.blocks.filter((b) => b.staySlug === s.slug).map((b) => ({ id: b.id, from: b.from, to: b.to, reason: b.reason })),
+                ...(s.calendarSync?.ranges ?? []).map((r) => ({ id: `airbnb-${r.from}`, from: r.from, to: r.to, reason: 'Booked on Airbnb' })),
+              ].filter((b) => b.from < to && b.to > from)
               return (
                 <div key={s.slug} className="flex border-b border-line last:border-0">
                   <div className="flex w-[180px] shrink-0 items-center px-4 py-3">

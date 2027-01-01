@@ -6,6 +6,7 @@ import { LazyStayMap } from '../../../../components/stays/LazyStayMap'
 import { StayCard } from '../../../../components/stays/StayCard'
 import { StayDetail } from '../../../../components/stays/StayDetail'
 import { StayGallery } from '../../../../components/stays/StayGallery'
+import { HostCard } from '../../../../components/shared/HostCard'
 import { Container } from '../../../../components/ui/Container'
 import { amenities } from '../../../../content/amenities'
 import { nearby, site } from '../../../../content/site'
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!stay) return {}
   return {
     title: `${stay.name}: ${stay.tagline}`,
-    description: `${stay.summary} From ${formatMoney(fromPrice(stay))} a night in ${stay.area}. Book direct with no booking fees.`,
+    description: `${stay.summary} From ${formatMoney(fromPrice(stay))} a night plus a one-off ${formatMoney(stay.pricing.cleaningFee)} cleaning fee, in ${stay.area}. Book direct with no booking fees.`,
     openGraph: { images: [stay.cover.src.replace('@960', '@1200')] },
   }
 }
@@ -69,7 +70,7 @@ export default async function StayPage({ params, searchParams }: Props) {
     numberOfRooms: stay.bedrooms,
     occupancy: { '@type': 'QuantitativeValue', maxValue: stay.guests },
     address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: 'West Midlands', addressCountry: 'GB' },
-    ...(stay.rating && { aggregateRating: { '@type': 'AggregateRating', ratingValue: stay.rating.score, reviewCount: stay.rating.count } }),
+    // No aggregateRating: the scores come from Airbnb, and Google does not allow marking up ratings collected on another site
   }
 
   const amenityItem = (key: AmenityKey) => {
@@ -104,7 +105,7 @@ export default async function StayPage({ params, searchParams }: Props) {
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text">
             {stay.rating && (
               <a href="#reviews" className="inline-flex items-center gap-1 font-bold text-ink underline-offset-4 hover:underline">
-                <Star className="h-4 w-4 fill-gold text-gold" /> {stay.rating.score.toFixed(2)} · {stay.rating.count} reviews
+                <Star className="h-4 w-4 fill-gold text-gold" /> {stay.rating.score.toFixed(1)} · {stay.rating.count} reviews
               </a>
             )}
             <a href="#location" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
@@ -190,10 +191,23 @@ export default async function StayPage({ params, searchParams }: Props) {
                   </ul>
                 ) : (
                   <p className="mt-5 max-w-xl rounded-xl bg-surface px-4 py-3 text-sm text-text">
-                    Guests who book direct are invited to rate their stay afterwards. Their reviews will appear here.
+                    Written reviews from our guests will appear here.
                   </p>
                 )}
               </section>
+
+              {settings.host?.name && (
+
+                <section id="host" className="scroll-mt-32 border-t border-line py-10">
+
+                  <h2 className="text-2xl font-extrabold">Meet your host</h2>
+
+                  <HostCard settings={settings} className="mt-6" />
+
+                </section>
+
+              )}
+
 
               <section id="rules" className="scroll-mt-32 border-t border-line py-10">
                 <h2 className="text-2xl font-extrabold">House rules and policies</h2>

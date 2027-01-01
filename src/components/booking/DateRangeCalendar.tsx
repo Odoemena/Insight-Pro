@@ -16,6 +16,13 @@ type Props = {
   months?: 1 | 2
   /** Shows a Done button that closes the picker */
   onDone?: () => void
+  /**
+   * Which date a tap fills. Set by the separate Check-in and Check-out fields, so each one only
+   * ever changes its own date. Without it, the first tap is check-in and the second check-out.
+   */
+  field?: 'checkIn' | 'checkOut'
+  /** Called after a date is picked in `field` mode, with the date that was filled */
+  onPicked?: (field: 'checkIn' | 'checkOut', range: Range) => void
   className?: string
 }
 
@@ -29,22 +36,40 @@ function monthGrid(year: number, month: number): (ISODate | null)[] {
   return [...Array(blanks).fill(null), ...Array.from({ length: days }, (_, i) => toISO(new Date(year, month, i + 1)))]
 }
 
-export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, className = '' }: Props) {
+export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, field, onPicked, className = '' }: Props) {
   const now = today()
   const start = fromISO(value.checkIn ?? now)
   const [view, setView] = useState({ y: start.getFullYear(), m: start.getMonth() })
   const [hover, setHover] = useState<ISODate | null>(null)
   const { checkIn, checkOut } = value
-  const choosingCheckOut = !!checkIn && !checkOut
+  // Check-out can only be chosen once there is a check-in
+  const mode = field === 'checkOut' && !checkIn ? 'checkIn' : field
+  const choosingCheckOut = mode ? mode === 'checkOut' : !!checkIn && !checkOut
   const minNights = stay?.pricing.minNights ?? 1
 
   // Once check-in is chosen, the stay can run until the next booked night
-  const limit = useMemo(() => (stay && checkIn && !checkOut ? lastCheckOut(stay, checkIn) : null), [stay, checkIn, checkOut])
+  const limit = useMemo(() => (stay && checkIn && choosingCheckOut ? lastCheckOut(stay, checkIn) : null), [stay, checkIn, choosingCheckOut])
 
   const canCheckIn = (d: ISODate) => d >= now && !(stay && isNightBooked(stay, d))
   const canCheckOut = (d: ISODate) => !!checkIn && d > checkIn && daysBetween(checkIn, d) >= minNights && (!limit || d <= limit)
 
+  /** Would the current check-out still work with this check-in? */
+  const keepsCheckOut = (d: ISODate) =>
+    !!checkOut && checkOut > d && daysBetween(d, checkOut) >= minNights && (!stay || lastCheckOut(stay, d) >= checkOut)
+
   function pick(d: ISODate) {
+    if (mode === 'checkOut') {
+      if (!canCheckOut(d)) return
+      const next = { checkIn, checkOut: d }
+      onChange(next)
+      return onPicked?.('checkOut', next)
+    }
+    if (mode === 'checkIn') {
+      if (!canCheckIn(d)) return
+      const next = { checkIn: d, checkOut: keepsCheckOut(d) ? checkOut : undefined }
+      onChange(next)
+      return onPicked?.('checkIn', next)
+    }
     if (choosingCheckOut && canCheckOut(d)) return onChange({ checkIn, checkOut: d })
     if (canCheckIn(d)) onChange({ checkIn: d, checkOut: undefined })
   }
@@ -52,9 +77,13 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
   const thisMonth = new Date()
   const atStart = view.y === thisMonth.getFullYear() && view.m <= thisMonth.getMonth()
   const shift = (n: number) => setView(({ y, m }) => ({ y: y + Math.floor((m + n) / 12), m: (((m + n) % 12) + 12) % 12 }))
-  const rangeEnd = checkOut ?? (choosingCheckOut && hover && canCheckOut(hover) ? hover : null)
+  const rangeEnd = choosingCheckOut && hover && canCheckOut(hover) ? hover : (checkOut ?? null)
 
-  const prompt = choosingCheckOut
+  const prompt = mode
+    ? mode === 'checkIn'
+      ? 'Select your check-in date'
+      : `Select your check-out date${minNights > 1 ? ` (minimum ${minNights} nights)` : ''}`
+    : choosingCheckOut
     ? `Now select your check-out date${minNights > 1 ? ` (minimum ${minNights} nights)` : ''}`
     : checkIn && checkOut
       ? `${daysBetween(checkIn, checkOut)} nights · ${formatRange(checkIn, checkOut)}`
@@ -102,7 +131,7 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, c
                     if (!iso) return <span key={`b${k}`} />
                     const past = iso < now
                     const booked = !!stay && isNightBooked(stay, iso)
-                    const selectable = choosingCheckOut ? canCheckOut(iso) || canCheckIn(iso) : canCheckIn(iso)
+                    const selectable = mode === 'checkOut' ? canCheckOut(iso) : choosingCheckOut && !mode ? canCheckOut(iso) || canCheckIn(iso) : canCheckIn(iso)
                     const isStart = iso === checkIn
                     const isEnd = iso === rangeEnd
                     const inRange = !!checkIn && !!rangeEnd && iso > checkIn && iso < rangeEnd

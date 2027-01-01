@@ -1,7 +1,5 @@
 'use server'
 
-import { mkdir, writeFile } from 'node:fs/promises'
-import path from 'node:path'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { amenities } from '../../content/amenities'
@@ -9,7 +7,9 @@ import type { AmenityKey, Photo, StayRecord } from '../../types'
 import type { ActionState } from '../actionState'
 import { refreshAll, slugify, str } from '../admin'
 import { requireAdmin } from '../auth'
-import { mutate, nowISO, readDb, UPLOAD_DIR } from '../store'
+import { isCalendarUrl, syncCalendar } from '../calendarSync'
+import { saveUpload } from '../media'
+import { mutate, nowISO, readDb } from '../store'
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a full date')
 const pounds = z.coerce.number<number>().min(0, 'Prices cannot be negative').max(100_000)
@@ -59,6 +59,20 @@ const propertySchema = z.object({
     balanceDaysBefore: optional(z.coerce.number<number>().int().min(0).max(365)),
     freeCancellationDays: optional(z.coerce.number<number>().int().min(0).max(365)),
   }),
+  arrivalGuide: z.object({
+    address: z.string().trim().max(300),
+    doorCode: z.string().trim().max(100),
+    wifiName: z.string().trim().max(100),
+    wifiPassword: z.string().trim().max(100),
+    parking: z.string().trim().max(1000),
+    directions: z.string().trim().max(2000),
+    notes: z.string().trim().max(2000),
+  }),
+  calendarImportUrl: z
+    .string()
+    .trim()
+    .max(1000)
+    .refine((u) => !u || isCalendarUrl(u), 'The Airbnb calendar link must be a full https:// web address'),
 })
 
 export type PropertyInput = z.input<typeof propertySchema>
@@ -77,7 +91,7 @@ export async function saveProperty(_prev: ActionState, fd: FormData): Promise<Ac
     const issue = parsed.error.issues[0]
     return { error: `${issue.message}${issue.path.length ? ` (${issue.path.join(' › ')})` : ''}` }
   }
-  const { coverIndex, gallery, policyOverride, rating, ...v } = parsed.data
+  const { coverIndex, gallery, policyOverride, rating, arrivalGuide, calendarImportUrl, ...v } = parsed.data
   const original = str(fd, 'original')
 
   const db = await readDb()
@@ -86,6 +100,10 @@ export async function saveProperty(_prev: ActionState, fd: FormData): Promise<Ac
 
   const cleanPolicy = Object.fromEntries(Object.entries(policyOverride).filter(([, x]) => x !== undefined))
   const now = nowISO()
+  const previous = original ? db.stays.find((s) => s.slug === original) : undefined
+  // Keep the nights already read from Airbnb unless the link changed
+  const sameLink = previous?.calendarSync?.importUrl === calendarImportUrl
+  const calendarSync = calendarImportUrl ? (sameLink && previous?.calendarSync ? previous.calendarSync : { importUrl: calendarImportUrl, ranges: [] }) : undefined
   const record: StayRecord = {
     ...v,
     pricing: { ...v.pricing, seasons: v.pricing.seasons.length ? v.pricing.seasons : undefined },
@@ -93,6 +111,8 @@ export async function saveProperty(_prev: ActionState, fd: FormData): Promise<Ac
     gallery,
     cover: gallery[Math.min(coverIndex, gallery.length - 1)],
     policyOverride: Object.keys(cleanPolicy).length ? cleanPolicy : undefined,
+    arrivalGuide: Object.values(arrivalGuide).some(Boolean) ? arrivalGuide : undefined,
+    calendarSync,
     createdAt: now,
     updatedAt: now,
   }
@@ -115,6 +135,8 @@ export async function saveProperty(_prev: ActionState, fd: FormData): Promise<Ac
     },
     { action: original ? 'Property changed' : 'Property added', detail: v.name },
   )
+  // A new Airbnb link: read it now, so its dates close straight away
+  if (calendarImportUrl && !sameLink) await syncCalendar(v.slug)
   refreshAll()
   if (!original || v.slug !== original) redirect(`/admin/properties/${v.slug}?saved=1`)
   return { ok: true, message: 'Saved. The website shows the changes now.' }
@@ -129,16 +151,19 @@ export async function uploadPhotos(fd: FormData): Promise<{ photos: Photo[]; err
   const folder = slugify(str(fd, 'folder')) || 'misc'
   const files = fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
   if (!files.length) return { photos: [], error: 'Choose one or more photos.' }
-  const dir = path.join(/*turbopackIgnore: true*/ UPLOAD_DIR, folder)
-  await mkdir(dir, { recursive: true })
   const photos: Photo[] = []
   for (const file of files) {
     const ext = IMAGE_TYPES[file.type]
     if (!ext) return { photos, error: `${file.name} is not a JPEG, PNG, WebP, AVIF or GIF photo.` }
     if (file.size > MAX_BYTES) return { photos, error: `${file.name} is over 12 MB. Please use a smaller copy.` }
     const name = `${crypto.randomUUID().slice(0, 12)}.${ext}`
-    await writeFile(path.join(/*turbopackIgnore: true*/ dir, name), Buffer.from(await file.arrayBuffer()))
-    photos.push({ src: `/media/${folder}/${name}`, alt: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') })
+    try {
+      const src = await saveUpload(folder, name, Buffer.from(await file.arrayBuffer()))
+      photos.push({ src, alt: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') })
+    } catch (e) {
+      console.error('Photo upload failed', e)
+      return { photos, error: `${file.name} could not be saved. Please try again.` }
+    }
   }
   return { photos }
 }
@@ -184,7 +209,7 @@ export async function duplicateProperty(_prev: ActionState, fd: FormData): Promi
   const now = nowISO()
   await mutate(
     (db) => {
-      db.stays.push({ ...structuredClone(source), slug: copySlug, name: `${source.name} (copy)`, status: 'hidden', rating: undefined, createdAt: now, updatedAt: now })
+      db.stays.push({ ...structuredClone(source), slug: copySlug, name: `${source.name} (copy)`, status: 'hidden', rating: undefined, calendarSync: undefined, createdAt: now, updatedAt: now })
     },
     { action: 'Property duplicated', detail: `${source.name} → ${copySlug}` },
   )
@@ -211,4 +236,14 @@ export async function deleteProperty(_prev: ActionState, fd: FormData): Promise<
   )
   refreshAll()
   redirect('/admin/properties')
+}
+
+/** "Sync now" on a property: reads its Airbnb calendar straight away */
+export async function syncCalendarNow(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const result = await syncCalendar(str(fd, 'slug'))
+  refreshAll()
+  return result.ok
+    ? { ok: true, message: `Synced. ${result.nights} booked ${result.nights === 1 ? 'period' : 'periods'} on Airbnb, now closed here.` }
+    : { error: result.error }
 }

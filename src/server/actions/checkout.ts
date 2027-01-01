@@ -7,6 +7,7 @@ import { quote, rangeProblem } from '../../lib/booking'
 import { addDays, today } from '../../lib/dates'
 import type { Booking } from '../../types'
 import { refreshAll } from '../admin'
+import { syncCalendar } from '../calendarSync'
 import { addNewsletterContact } from '../email'
 import { toStay } from '../public'
 import { mutate, newId, nowISO } from '../store'
@@ -44,6 +45,9 @@ export async function startCheckout(input: CheckoutInput): Promise<{ url: string
   if (!parsed.success) return { error: 'Please check your details and try again.' }
   const v = parsed.data
   const email = v.email.toLowerCase()
+  // Fresh check of the Airbnb calendar first, so dates just booked there cannot be paid for here.
+  // If Airbnb cannot be reached, the last saved copy of its calendar is used.
+  await syncCalendar(v.staySlug)
 
   const expiresAt = Math.floor(Date.now() / 1000) + PAY_WITHIN_MINUTES * 60
   // A few minutes longer than the payment page, so a payment made at the last second still finds its dates

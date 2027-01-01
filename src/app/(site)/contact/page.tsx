@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Clock, Mail, MapPin, MessageCircle, Phone, Reply } from 'lucide-react'
 import { ContactForm } from '../../../components/shared/ContactForm'
 import { PageHeader } from '../../../components/shared/PageHeader'
 import { Container } from '../../../components/ui/Container'
@@ -17,6 +17,7 @@ export default async function ContactPage() {
     { icon: Mail, label: 'Email', value: business.email, href: `mailto:${business.email}` },
     business.phone && { icon: Phone, label: 'Phone', value: business.phone, href: `tel:${business.phone.replace(/\s/g, '')}` },
     business.whatsapp && { icon: MessageCircle, label: 'WhatsApp', value: 'Message us', href: `https://wa.me/${business.whatsapp}` },
+    business.replyTime && { icon: Reply, label: 'Replies', value: `We usually reply ${business.replyTime}` },
     { icon: MapPin, label: 'Where', value: `${site.area}, ${site.city}` },
     { icon: Clock, label: 'Check-in / out', value: `From ${policy.checkInFrom} / by ${policy.checkOutBy}` },
   ].filter(Boolean) as { icon: typeof Mail; label: string; value: string; href?: string }[]
@@ -28,7 +29,7 @@ export default async function ContactPage() {
         <ul className="space-y-5">
           {rows.map((r) => (
             <li key={r.label} className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-coral">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-brass-light">
                 <r.icon className="h-5 w-5" strokeWidth={1.7} />
               </span>
               <span>

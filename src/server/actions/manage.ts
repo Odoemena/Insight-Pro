@@ -6,6 +6,7 @@ import type { MessageStatus, ReviewStatus } from '../../types'
 import type { ActionState } from '../actionState'
 import { bool, clash, dateRangeError, num, refreshAll, str } from '../admin'
 import { requireAdmin } from '../auth'
+import { saveUpload } from '../media'
 import { mutate, newId, nowISO, readDb } from '../store'
 
 const done = (message: string): ActionState => {
@@ -232,7 +233,18 @@ const settingsSchema = z.object({
   closedMessage: z.string().trim().max(400),
   announcementText: z.string().trim().max(200),
   announcementLink: z.union([z.string().regex(/^\/[^\s]*$/, 'The banner link must start with / (a page on this site)'), z.literal('')]),
+  replyTime: z.string().trim().max(80),
+  legalName: z.string().trim().max(120),
+  companyNumber: z.string().trim().toUpperCase().regex(/^([A-Z]{2}\d{6}|\d{8})?$/, 'The company number is 8 characters, e.g. 12345678 or SC123456'),
+  registeredIn: z.string().trim().max(60),
+  registeredOffice: z.string().trim().max(200),
+  hostName: z.string().trim().max(60),
+  hostIntro: z.string().trim().max(600),
 })
+
+const HOST_PHOTO_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+/** Server actions accept up to 4 MB in total (next.config.ts) */
+const HOST_PHOTO_MAX = 3.5 * 1024 * 1024
 
 export async function saveSettings(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin()
@@ -241,10 +253,39 @@ export async function saveSettings(_prev: ActionState, fd: FormData): Promise<Ac
   if (!v.success) return { error: v.error.issues[0].message }
   const s = v.data
   if (bool(fd, 'announcementEnabled') && !s.announcementText) return { error: 'Add the banner text, or switch the banner off.' }
+  if (s.companyNumber && !s.registeredOffice) return { error: 'Add the registered office address to go with the company number.' }
+
+  // Host photo: a new upload replaces the old one; "remove" clears it
+  const file = fd.get('hostPhoto')
+  let newPhoto: string | undefined
+  if (file instanceof File && file.size > 0) {
+    const ext = HOST_PHOTO_TYPES[file.type]
+    if (!ext) return { error: 'The host photo must be a JPEG, PNG or WebP image.' }
+    if (file.size > HOST_PHOTO_MAX) return { error: 'The host photo is over 3.5 MB. Please use a smaller copy.' }
+    try {
+      newPhoto = await saveUpload('host', `${crypto.randomUUID().slice(0, 12)}.${ext}`, Buffer.from(await file.arrayBuffer()))
+    } catch (e) {
+      console.error('Host photo upload failed', e)
+      return { error: 'The host photo could not be saved. Please try again.' }
+    }
+  }
+
   await mutate(
     (db) => {
+      const photo = newPhoto ?? (bool(fd, 'removeHostPhoto') ? '' : (db.settings.host?.photo ?? ''))
       db.settings = {
-        business: { email: s.email, phone: s.phone, whatsapp: s.whatsapp, instagram: s.instagram },
+        business: {
+          email: s.email,
+          phone: s.phone,
+          whatsapp: s.whatsapp,
+          instagram: s.instagram,
+          replyTime: s.replyTime,
+          legalName: s.legalName,
+          companyNumber: s.companyNumber,
+          registeredIn: s.registeredIn,
+          registeredOffice: s.registeredOffice,
+        },
+        host: { name: s.hostName, intro: s.hostIntro, photo },
         policy: {
           checkInFrom: s.checkInFrom,
           checkOutBy: s.checkOutBy,

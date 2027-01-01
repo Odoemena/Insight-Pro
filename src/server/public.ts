@@ -1,10 +1,12 @@
-import { connection } from 'next/server'
+import { after, connection } from 'next/server'
 import type { Booking, Db, Policy, Stay, StayRecord } from '../types'
+import { syncStaleCalendars } from './calendarSync'
 import { readDb } from './store'
 
 /*
  * What the public site reads. Only live apartments are shown; their booked nights are the
- * bookings that still stand plus any dates the admin has blocked.
+ * bookings that still stand, any dates the admin has blocked, and nights booked on Airbnb
+ * (from each property's calendar sync).
  */
 
 /** Bookings in these states still take up the nights */
@@ -20,15 +22,17 @@ export const effectivePolicy = (db: Pick<Db, 'settings'>, record: Pick<StayRecor
 })
 
 /** Every taken night range for one apartment, sorted */
-export function takenRanges(db: Pick<Db, 'bookings' | 'blocks'>, slug: string, exceptBookingId?: string) {
+export function takenRanges(db: Pick<Db, 'bookings' | 'blocks' | 'stays'>, slug: string, exceptBookingId?: string) {
   return [
     ...db.bookings.filter((b) => b.staySlug === slug && holdsDates(b) && b.id !== exceptBookingId).map((b) => ({ from: b.checkIn, to: b.checkOut })),
     ...db.blocks.filter((b) => b.staySlug === slug).map((b) => ({ from: b.from, to: b.to })),
+    ...(db.stays.find((s) => s.slug === slug)?.calendarSync?.ranges ?? []),
   ].sort((a, b) => a.from.localeCompare(b.from))
 }
 
 export function toStay(db: Db, record: StayRecord, exceptBookingId?: string): Stay {
-  const { status: _s, policyOverride: _p, createdAt: _c, updatedAt: _u, ...stay } = record
+  // Everything private (door code, calendar links) is left out: this goes to the browser
+  const { status: _s, policyOverride: _p, createdAt: _c, updatedAt: _u, arrivalGuide: _a, calendarSync: _k, ...stay } = record
   return {
     ...stay,
     booked: takenRanges(db, record.slug, exceptBookingId),
@@ -43,6 +47,8 @@ export function toStay(db: Db, record: StayRecord, exceptBookingId?: string): St
 /** Reading the store makes the page render on each visit, so admin changes show straight away */
 async function db() {
   await connection()
+  // After the page is sent, refresh any Airbnb calendar that has not been checked for a while
+  after(() => syncStaleCalendars().catch((e) => console.error('Calendar sync failed', e)))
   return readDb()
 }
 
@@ -68,4 +74,12 @@ export function overallRating(stays: Stay[]) {
   if (!count) return null
   const score = rated.reduce((sum, s) => sum + s.rating!.score * s.rating!.count, 0) / count
   return { score: Math.round(score * 100) / 100, count }
+}
+
+/** The best published guest reviews across all apartments, for the home page; highest rated first, newest first within a score */
+export function featuredReviews(stays: Stay[], limit = 3) {
+  return stays
+    .flatMap((s) => (s.reviews ?? []).filter((r) => r.rating >= 4 && r.body.trim()).map((r) => ({ ...r, stayName: s.name, staySlug: s.slug })))
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, limit)
 }

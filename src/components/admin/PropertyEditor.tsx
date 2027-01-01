@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from 'react'
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Star, Trash2 } from 'lucide-react'
 import { amenities } from '../../content/amenities'
 import { saveProperty, uploadPhotos, type PropertyInput } from '../../server/actions/properties'
-import type { AmenityKey, Photo, Policy, StayRecord } from '../../types'
+import type { AmenityKey, ArrivalGuide, Photo, Policy, StayRecord } from '../../types'
 import { ActionForm, Submit } from './ActionForm'
 import { btn, Card, Field, Input, inputClass, NativeSelect, Textarea } from './ui'
 
@@ -56,6 +56,8 @@ function initial(record: StayRecord | undefined): Form {
     gallery: record?.gallery ?? [],
     coverIndex: Math.max(0, record ? record.gallery.findIndex((p) => p.src === record.cover.src) : 0),
     status: record?.status ?? 'hidden',
+    arrivalGuide: record?.arrivalGuide ?? { address: '', doorCode: '', wifiName: '', wifiPassword: '', parking: '', directions: '', notes: '' },
+    calendarImportUrl: record?.calendarSync?.importUrl ?? '',
     policyOverride: {
       checkInFrom: o.checkInFrom ?? '',
       checkOutBy: o.checkOutBy ?? '',
@@ -72,6 +74,7 @@ export function PropertyEditor({ record, defaults }: Props) {
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setF((p) => ({ ...p, [key]: value }))
   const setPricing = (patch: Partial<Form['pricing']>) => setF((p) => ({ ...p, pricing: { ...p.pricing, ...patch } }))
   const setPolicy = (key: keyof Policy, value: string) => setF((p) => ({ ...p, policyOverride: { ...p.policyOverride, [key]: value } }))
+  const setGuide = (key: keyof ArrivalGuide, value: string) => setF((p) => ({ ...p, arrivalGuide: { ...p.arrivalGuide, [key]: value } }))
 
   const payload = JSON.stringify({
     ...f,
@@ -230,6 +233,38 @@ export function PropertyEditor({ record, defaults }: Props) {
         </div>
       </Card>
 
+      <Card title="Arrival guide (private)">
+        <p className="mb-4 text-sm text-text">
+          Emailed to each guest automatically about 3 days before check-in, once their booking is paid in full. Never shown on the website. The guide is only sent when the
+          address and door code are filled in.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input label="Full address" value={f.arrivalGuide.address} onChange={(e) => setGuide('address', e.target.value)} placeholder="Flat 4, 12 Example Street, Birmingham B18 6AA" wrapClass="sm:col-span-2" />
+          <Input label="Door code or key box" value={f.arrivalGuide.doorCode} onChange={(e) => setGuide('doorCode', e.target.value)} placeholder="Key box by the front door, code 1234" />
+          <div className="grid grid-cols-2 gap-4">
+            <Input label="Wi-Fi name" value={f.arrivalGuide.wifiName} onChange={(e) => setGuide('wifiName', e.target.value)} />
+            <Input label="Wi-Fi password" value={f.arrivalGuide.wifiPassword} onChange={(e) => setGuide('wifiPassword', e.target.value)} />
+          </div>
+          <Textarea label="Parking" rows={2} value={f.arrivalGuide.parking} onChange={(e) => setGuide('parking', e.target.value)} placeholder="Free on-street parking outside for up to 24 hours." />
+          <Textarea label="Getting there" rows={2} value={f.arrivalGuide.directions} onChange={(e) => setGuide('directions', e.target.value)} placeholder="5 minutes’ walk from Jewellery Quarter station…" />
+          <Textarea label="Anything else" rows={2} value={f.arrivalGuide.notes} onChange={(e) => setGuide('notes', e.target.value)} placeholder="Bins, heating, check-out steps…" wrapClass="sm:col-span-2" />
+        </div>
+      </Card>
+
+      <Card title="Airbnb calendar">
+        <p className="mb-4 text-sm text-text">
+          Paste the apartment’s calendar link from Airbnb (on Airbnb: Listing › Availability › Connect calendars › Export calendar). Dates booked on Airbnb then close on this
+          website. The other half, sending this website’s bookings to Airbnb, is shown under the editor.
+        </p>
+        <Input
+          label="Airbnb export calendar link"
+          type="url"
+          value={f.calendarImportUrl}
+          onChange={(e) => set('calendarImportUrl', e.target.value)}
+          placeholder="https://www.airbnb.co.uk/calendar/ical/12345678.ics?s=…"
+        />
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Map position">
           <p className="mb-4 text-sm text-text">
@@ -283,13 +318,22 @@ function Photos({ folder, gallery, coverIndex, onChange }: { folder: string; gal
   const upload = (files: FileList | null) => {
     if (!files?.length) return
     setError('')
-    const fd = new FormData()
-    fd.set('folder', folder)
-    for (const file of Array.from(files)) fd.append('files', file)
+    const chosen = Array.from(files)
     startUpload(async () => {
-      const res = await uploadPhotos(fd)
-      if (res.error) setError(res.error)
-      if (res.photos.length) update([...gallery, ...res.photos])
+      // One photo per request, shrunk first: servers cap the size of a single upload (Vercel: 4.5 MB)
+      const added: Photo[] = []
+      for (const file of chosen) {
+        const fd = new FormData()
+        fd.set('folder', folder)
+        fd.append('files', await shrinkPhoto(file))
+        const res = await uploadPhotos(fd).catch(() => ({ photos: [] as Photo[], error: `${file.name} could not be uploaded. Please try a smaller copy.` }))
+        added.push(...res.photos)
+        if (res.error) {
+          setError(res.error)
+          break
+        }
+      }
+      if (added.length) update([...gallery, ...added])
       if (input.current) input.current.value = ''
     })
   }
@@ -369,7 +413,30 @@ function Photos({ folder, gallery, coverIndex, onChange }: { folder: string; gal
           Add
         </button>
       </div>
-      <p className="mt-4 text-xs text-muted">Uploaded photos are saved on this server (data/uploads). Keep your originals elsewhere too until proper photo storage arrives with the database.</p>
+      <p className="mt-4 text-xs text-muted">Photos are resized for the web as they upload (up to 2400px wide), so you can upload straight from a phone or camera.</p>
     </Card>
   )
+}
+
+/**
+ * Makes a photo web-sized in the browser before it is sent: at most 2400px on the long side, as
+ * WebP. A 6 MB phone photo usually becomes well under 1 MB, with no visible loss on the site.
+ * GIFs, and anything the browser cannot read, are sent as they are.
+ */
+async function shrinkPhoto(file: File): Promise<File> {
+  if (file.type === 'image/gif') return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.85))
+    if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' })
+  } catch {
+    return file
+  }
 }

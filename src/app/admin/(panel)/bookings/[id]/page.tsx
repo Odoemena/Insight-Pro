@@ -4,10 +4,12 @@ import { notFound } from 'next/navigation'
 import { Mail, Phone } from 'lucide-react'
 import { ActionForm, Submit } from '../../../../../components/admin/ActionForm'
 import { BookingEditor } from '../../../../../components/admin/BookingEditor'
-import { Card, formatWhen, Input, PageHead, PaymentBadge, StatusBadge } from '../../../../../components/admin/ui'
+import { Card, Checkbox, formatWhen, Input, PageHead, PaymentBadge, StatusBadge } from '../../../../../components/admin/ui'
 import { formatMoney } from '../../../../../lib/booking'
 import { addDays, daysBetween, formatDate } from '../../../../../lib/dates'
-import { chargeBalanceNow, deleteBooking, recordPayment, setBookingStatus } from '../../../../../server/actions/bookings'
+import { cancelAndRefund, chargeBalanceNow, deleteBooking, recordPayment, sendArrivalGuideNow, setBookingStatus } from '../../../../../server/actions/bookings'
+import { ARRIVAL_GUIDE_DAYS, arrivalGuideProblem } from '../../../../../server/jobs'
+import { refundable, suggestedRefund } from '../../../../../lib/refund'
 import { effectivePolicy, toStay } from '../../../../../server/public'
 import { readDb } from '../../../../../server/store'
 import { hasSavedCard } from '../../../../../server/stripe'
@@ -23,10 +25,10 @@ const NEXT: Record<BookingStatus, { status: BookingStatus; label: string; tone: 
     { status: 'confirmed', label: 'Confirm booking', tone: 'primary' },
     { status: 'cancelled', label: 'Decline / cancel', tone: 'danger' },
   ],
+  // Cancelling a confirmed booking is done in “Cancel and refund” below, which also handles the money
   confirmed: [
     { status: 'checked-in', label: 'Check in', tone: 'primary' },
     { status: 'no-show', label: 'No-show', tone: 'outline' },
-    { status: 'cancelled', label: 'Cancel booking', tone: 'danger' },
   ],
   'checked-in': [
     { status: 'checked-out', label: 'Check out', tone: 'primary' },
@@ -48,6 +50,11 @@ export default async function BookingPage({ params }: Props) {
   const savedCard = hasSavedCard(b) && ['confirmed', 'checked-in'].includes(b.status)
   const nights = daysBetween(b.checkIn, b.checkOut)
   const freeCancelUntil = addDays(b.checkIn, -policy.freeCancellationDays)
+  const refund = suggestedRefund(b, record?.pricing.cleaningFee ?? 0, policy.freeCancellationDays)
+  const canRefund = refundable(b) > 0
+  const cancellable = ['confirmed', 'checked-in', 'no-show'].includes(b.status) || (b.status === 'pending' && b.paid > 0)
+  const guideProblem = arrivalGuideProblem(db, b)
+  const paidOnline = Boolean(b.stripe?.paymentIntentId)
 
   return (
     <>
@@ -70,7 +77,27 @@ export default async function BookingPage({ params }: Props) {
             <Row term="Guests" desc={String(b.guests)} />
             {b.arrival && <Row term="Arriving" desc={b.arrival} />}
             <Row term="Free cancellation" desc={`Until ${formatDate(freeCancelUntil, 'medium')}`} />
+            {['confirmed', 'checked-in'].includes(b.status) && (
+              <Row
+                term="Arrival guide"
+                desc={b.arrivalGuideSentAt ? `Sent ${formatWhen(b.arrivalGuideSentAt)}` : guideProblem ? <span className="text-danger">Not sent yet</span> : `Sends ${formatDate(addDays(b.checkIn, -ARRIVAL_GUIDE_DAYS), 'medium')}`}
+              />
+            )}
+            {(b.reviewRequestedAt || b.reviewedAt) && <Row term="Review" desc={b.reviewedAt ? `Received ${formatWhen(b.reviewedAt)}` : `Asked ${formatWhen(b.reviewRequestedAt!)}`} />}
           </dl>
+          {['confirmed', 'checked-in'].includes(b.status) && (
+            <div className="mt-4 border-t border-line pt-4">
+              {guideProblem && !b.arrivalGuideSentAt && <p className="mb-2 text-xs text-muted">{guideProblem}</p>}
+              {!guideProblem && (
+                <ActionForm action={sendArrivalGuideNow} confirm={`Email the arrival guide (with the door code) to ${b.guest.email} now?`}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <Submit size="sm" tone="outline">
+                    {b.arrivalGuideSentAt ? 'Send arrival guide again' : 'Send arrival guide now'}
+                  </Submit>
+                </ActionForm>
+              )}
+            </div>
+          )}
           <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
             {NEXT[b.status].map((n) => (
               <ActionForm key={n.status} action={setBookingStatus} confirm={n.status === 'cancelled' ? 'Cancel this booking? The dates open up for other guests.' : undefined} quiet>
@@ -93,6 +120,7 @@ export default async function BookingPage({ params }: Props) {
             <Row term="Still owed" desc={<b className={owed > 0 ? 'text-danger' : 'text-ok'}>{formatMoney(owed)}</b>} />
             {owed > 0 && b.payment === 'deposit' && <Row term="Balance due" desc={formatDate(addDays(b.checkIn, -policy.balanceDaysBefore), 'medium')} />}
             {b.stripe?.paymentIntentId && <Row term="Paid online" desc={b.stripe.plan === 'deposit' ? 'Deposit, by card' : 'In full, by card'} />}
+            {b.refunded ? <Row term="Refunded" desc={formatMoney(b.refunded)} /> : null}
           </dl>
           {owed > 0 && savedCard && (
             <div className="mt-4 space-y-3 border-t border-line pt-4">
@@ -125,15 +153,6 @@ export default async function BookingPage({ params }: Props) {
                   <input type="hidden" name="kind" value="full" />
                   <Submit tone="outline" size="sm">
                     Mark paid in full
-                  </Submit>
-                </ActionForm>
-              )}
-              {b.paid > 0 && (
-                <ActionForm action={recordPayment} confirm={`Record a refund of ${formatMoney(b.paid)}? Refund the guest through your card provider too.`} quiet>
-                  <input type="hidden" name="id" value={b.id} />
-                  <input type="hidden" name="kind" value="refund" />
-                  <Submit tone="danger" size="sm">
-                    Record refund
                   </Submit>
                 </ActionForm>
               )}
@@ -174,6 +193,53 @@ export default async function BookingPage({ params }: Props) {
           </p>
         </Card>
       </div>
+
+      {(cancellable || (b.status === 'cancelled' && canRefund)) && (
+        <Card title={b.status === 'cancelled' ? 'Refund' : 'Cancel and refund'} className="mb-6">
+          <ActionForm
+            action={cancelAndRefund}
+            confirm={
+              b.status === 'cancelled'
+                ? 'Refund this amount?'
+                : `Cancel ${b.ref}? The dates open up for other guests${paidOnline ? ', and any refund goes straight back to the guest’s card' : ''}.`
+            }
+            className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end"
+          >
+            <input type="hidden" name="id" value={b.id} />
+            <div className="space-y-3">
+              <p className="text-sm text-text">
+                {canRefund ? (
+                  <>
+                    <b className="text-ink">Suggested refund: {formatMoney(refund.amount)}</b> of {formatMoney(refundable(b))} paid. {refund.reason} Change it if you agreed something
+                    different with the guest.
+                  </>
+                ) : (
+                  'Nothing has been paid, so there is nothing to refund.'
+                )}
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="Refund (£)"
+                  name="amount"
+                  type="number"
+                  min={0}
+                  max={refundable(b)}
+                  step="0.01"
+                  defaultValue={canRefund ? refund.amount : 0}
+                  readOnly={!canRefund}
+                  hint={paidOnline ? 'Goes back to the guest’s card through Stripe, usually within 5 to 10 working days.' : 'Not paid online: pay this back to the guest yourself; it is recorded here.'}
+                />
+                {b.status !== 'cancelled' && (
+                  <div className="sm:pt-7">
+                    <Checkbox name="notify" defaultChecked label="Email the guest" hint="Tells them it is cancelled and what is being refunded." />
+                  </div>
+                )}
+              </div>
+            </div>
+            <Submit tone="danger">{b.status === 'cancelled' ? 'Refund' : 'Cancel booking'}</Submit>
+          </ActionForm>
+        </Card>
+      )}
 
       <h2 className="mb-4 font-sans text-lg font-bold tracking-normal">Change booking</h2>
       <BookingEditor stays={db.stays.map((s) => toStay(db, s, b.id))} promos={db.promos} booking={b} />

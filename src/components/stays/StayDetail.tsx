@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { formatMoney, fromPrice, quote, rangeProblem } from '../../lib/booking'
+import { formatMoney, cleaningNote, fromPrice, quote, rangeProblem } from '../../lib/booking'
 import { formatRange } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { SearchQuery, Stay } from '../../types'
@@ -83,9 +83,9 @@ export function StayDetail({ stay, initial, children, after }: Props) {
           ) : (
             <>
               <p className="font-extrabold text-ink">
-                {formatMoney(fromPrice(stay))} <span className="font-medium text-muted">/ night</span>
+                <span className="font-medium text-muted">from</span> {formatMoney(fromPrice(stay))} <span className="font-medium text-muted">/ night</span>
               </p>
-              <p className="text-muted">Add dates for the total</p>
+              <p className="text-muted">{cleaningNote(stay) || 'Add dates for the total'}</p>
             </>
           )}
         </div>

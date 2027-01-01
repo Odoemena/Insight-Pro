@@ -11,13 +11,13 @@ type Props = {
 export function Logo({ tone = 'dark', className = '' }: Props) {
   return (
     <Link href="/" aria-label={`${site.name} home`} className={`inline-flex shrink-0 items-center gap-2 ${className}`}>
-      <img src="/brand/mark-gold.webp" alt="" width={32} height={32} className="h-8 w-8" />
+      <img src="/brand/mark-gold.webp" alt="" width={32} height={32} className="h-9 w-9" />
       <img
         src={tone === 'light' ? '/brand/wordmark-cream.webp' : '/brand/wordmark-navy.webp'}
         alt=""
         width={100}
         height={21}
-        className="h-[21px] w-auto translate-y-[2px]"
+        className="h-[23px] w-auto translate-y-[2px]"
       />
     </Link>
   )

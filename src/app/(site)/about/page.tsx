@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { ArrowRight, Headset, KeyRound, ReceiptPoundSterling, Sparkles } from 'lucide-react'
+import { HostCard } from '../../../components/shared/HostCard'
 import { PageHeader } from '../../../components/shared/PageHeader'
 import { ButtonLink } from '../../../components/ui/Button'
 import { Container } from '../../../components/ui/Container'
 import { PhotoFrame } from '../../../components/ui/PhotoFrame'
 import { about } from '../../../content/pages'
-import { getStays } from '../../../server/public'
+import { getSettings, getStays } from '../../../server/public'
 
 export const metadata: Metadata = {
   title: 'About us',
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 const icons = [Sparkles, KeyRound, Headset, ReceiptPoundSterling]
 
 export default async function AboutPage() {
-  const stays = await getStays()
+  const [stays, settings] = await Promise.all([getStays(), getSettings()])
   const terracotta = stays.find((s) => s.slug === 'the-terracotta') ?? stays[0]
   const residence = stays.find((s) => s.slug === 'the-residence') ?? stays[1] ?? stays[0]
   return (
@@ -46,7 +47,7 @@ export default async function AboutPage() {
             const Icon = icons[i % icons.length]
             return (
               <div key={v.title} className="rounded-2xl border border-line p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-coral">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-brass-light">
                   <Icon className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 font-bold">{v.title}</h3>
@@ -56,6 +57,12 @@ export default async function AboutPage() {
           })}
         </div>
       </Container>
+      {settings.host?.name && (
+        <Container className="pt-16">
+          <h2 className="text-2xl font-extrabold">Meet your host</h2>
+          <HostCard settings={settings} className="mt-6" />
+        </Container>
+      )}
     </>
   )
 }

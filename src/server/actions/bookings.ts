@@ -11,7 +11,10 @@ import { bool, clash, dateRangeError, money, num, refreshAll, str } from '../adm
 import { requireAdmin } from '../auth'
 import { toStay } from '../public'
 import { mutate, newId, nowISO, readDb } from '../store'
-import { chargeBalance } from '../stripe'
+import { sendCancellationEmail } from '../email'
+import { sendArrivalGuide } from '../jobs'
+import { chargeBalance, refundOnline, stripeConfigured } from '../stripe'
+import { refundable } from '../../lib/refund'
 
 const STATUSES: BookingStatus[] = ['pending', 'confirmed', 'checked-in', 'checked-out', 'cancelled', 'no-show']
 const SOURCES: BookingSource[] = ['direct', 'phone', 'airbnb', 'booking.com', 'other']
@@ -254,6 +257,75 @@ export async function deleteBooking(_prev: ActionState, fd: FormData): Promise<A
 export async function chargeBalanceNow(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin()
   const result = await chargeBalance(str(fd, 'id'), 'admin')
+  refreshAll()
+  return result.ok ? { ok: true, message: result.message } : { error: result.message }
+}
+
+/**
+ * Cancels a booking and gives money back: through Stripe for online payments (straight to the
+ * guest's card), or recorded only for payments taken another way. Optionally emails the guest.
+ * On an already-cancelled booking it refunds more without emailing again.
+ */
+export async function cancelAndRefund(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const id = str(fd, 'id')
+  const amount = money(num(fd, 'amount') ?? 0)
+  const notify = bool(fd, 'notify')
+  const db = await readDb()
+  const current = db.bookings.find((b) => b.id === id)
+  if (!current) return { error: 'That booking no longer exists.' }
+  if (['checked-out'].includes(current.status)) return { error: 'This stay is finished, so it cannot be cancelled.' }
+  if (isNaN(amount) || amount < 0) return { error: 'Enter the refund in pounds (0 for none).' }
+  if (amount > refundable(current) + 0.001) return { error: `The most that can be refunded is £${refundable(current)}.` }
+  const alreadyCancelled = current.status === 'cancelled'
+  if (alreadyCancelled && amount === 0) return { error: 'Enter an amount to refund.' }
+
+  // Online payments go back through Stripe; anything else is only recorded
+  const online = Boolean(current.stripe?.paymentIntentId)
+  let refunded = amount
+  let problem: string | undefined
+  if (amount > 0 && online) {
+    if (!stripeConfigured()) return { error: 'Stripe is not set up, so the refund cannot be made online.' }
+    const r = await refundOnline(current, amount)
+    refunded = r.refunded
+    problem = r.error
+  }
+
+  // A failed refund leaves the booking as it was (apart from any part that did go through), so it can be tried again
+  const cancelNow = !alreadyCancelled && !problem
+  await mutate(
+    (db) => {
+      const b = db.bookings.find((x) => x.id === id)
+      if (!b) return
+      if (refunded > 0) {
+        b.refunded = money((b.refunded ?? 0) + refunded)
+        b.paid = money(Math.max(0, b.paid - refunded))
+        b.payment = b.paid <= 0 ? 'refunded' : paymentStatus(b.paid, b.total)
+      }
+      if (cancelNow) {
+        b.status = 'cancelled'
+        b.cancelledAt = nowISO()
+        b.holdUntil = undefined
+      }
+      b.updatedAt = nowISO()
+    },
+    {
+      action: cancelNow ? 'Booking cancelled' : 'Refund',
+      detail: `${label(db, current)} · refund £${refunded}${online && refunded > 0 ? ' through Stripe' : refunded > 0 ? ' (recorded)' : ''}${problem ? ` · problem: ${problem}` : ''}`,
+    },
+  )
+  if (cancelNow && notify && current.guest.email) await sendCancellationEmail(await readDb(), current, { amount: refunded, online })
+  refreshAll()
+
+  if (problem) return { error: `${refunded > 0 ? `£${refunded} was refunded, but ` : ''}${problem} The booking has not been cancelled; try again or refund the rest in Stripe.` }
+  const how = refunded === 0 ? 'No refund.' : online ? `£${refunded} refunded to the guest’s card.` : `£${refunded} refund recorded: pay it back to the guest yourself.`
+  return { ok: true, message: `${cancelNow ? 'Booking cancelled. ' : ''}${how}${cancelNow && notify && current.guest.email ? ' The guest has been emailed.' : ''}` }
+}
+
+/** "Send arrival guide" (or send it again) from the booking page */
+export async function sendArrivalGuideNow(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const result = await sendArrivalGuide(str(fd, 'id'), 'admin')
   refreshAll()
   return result.ok ? { ok: true, message: result.message } : { error: result.message }
 }

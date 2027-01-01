@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ActionForm, Submit } from '../../../../components/admin/ActionForm'
 import { Card, Checkbox, Input, PageHead, Textarea } from '../../../../components/admin/ui'
+import { site } from '../../../../content/site'
 import { saveSettings } from '../../../../server/actions/manage'
 import { readDb } from '../../../../server/store'
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: 'Settings' }
 
 export default async function SettingsPage() {
   const db = await readDb()
-  const { business, policy, bookings, announcement } = db.settings
+  const { business, host, policy, bookings, announcement } = db.settings
   const overrides = db.stays.filter((s) => s.policyOverride)
 
   return (
@@ -55,6 +56,52 @@ export default async function SettingsPage() {
             <Input label="Phone" name="phone" type="tel" defaultValue={business.phone} hint="Empty = not shown" />
             <Input label="WhatsApp number" name="whatsapp" defaultValue={business.whatsapp} placeholder="447700900123" hint="International format, no + or spaces. Empty = not shown." />
             <Input label="Instagram link" name="instagram" type="url" defaultValue={business.instagram} placeholder="https://instagram.com/…" />
+            <Input
+              label="Usual reply time"
+              name="replyTime"
+              defaultValue={business.replyTime ?? ''}
+              placeholder="within 2 hours, 8am to 10pm"
+              hint="Shown as “We usually reply …” on the Contact page and the host card. Only promise what you can keep. Empty = not shown."
+            />
+          </div>
+        </Card>
+
+        <Card title="Company details">
+          <p className="mb-4 text-sm text-text">
+            Shown at the bottom of every page. If InsightPro is a limited company, UK law requires the registered name, number, place of registration and registered office on the website.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input label="Registered company name" name="legalName" defaultValue={business.legalName ?? ''} placeholder={`${site.legalName} Ltd`} hint={`Empty = “${site.legalName}”`} />
+            <Input label="Company number" name="companyNumber" defaultValue={business.companyNumber ?? ''} placeholder="12345678" hint="From Companies House. Empty = no company line." />
+            <Input label="Registered in" name="registeredIn" defaultValue={business.registeredIn ?? ''} placeholder="England and Wales" />
+            <Input label="Registered office address" name="registeredOffice" defaultValue={business.registeredOffice ?? ''} placeholder="1 Example Street, Birmingham B1 1AA" />
+          </div>
+        </Card>
+
+        <Card title="Meet your host">
+          <p className="mb-4 text-sm text-text">A short card with a friendly face on the About page and every apartment page, as guests expect on Airbnb. Hidden until you add a name.</p>
+          <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
+            <div className="space-y-4">
+              <Input label="Host name" name="hostName" defaultValue={host?.name ?? ''} placeholder="e.g. Sam" />
+              <Textarea
+                label="A few words from the host"
+                name="hostIntro"
+                defaultValue={host?.intro ?? ''}
+                rows={3}
+                maxLength={600}
+                placeholder="I look after our apartments myself and live nearby, so if you need anything during your stay, I’m a message away."
+              />
+              <label className="block text-sm">
+                <span className="font-semibold text-ink">Photo</span>
+                <input type="file" name="hostPhoto" accept="image/jpeg,image/png,image/webp" className="mt-1.5 block w-full text-sm text-text file:mr-3 file:rounded-full file:border-0 file:bg-surface file:px-4 file:py-2 file:font-semibold file:text-ink" />
+                <span className="mt-1 block text-xs text-muted">A clear, smiling head-and-shoulders photo works best. JPEG, PNG or WebP, up to 3.5 MB.</span>
+              </label>
+              {host?.photo && <Checkbox name="removeHostPhoto" label="Remove the current photo" />}
+            </div>
+            {host?.photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={host.photo} alt="Current host photo" className="h-28 w-28 rounded-full object-cover" />
+            )}
           </div>
         </Card>
 

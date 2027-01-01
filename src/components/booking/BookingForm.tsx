@@ -9,6 +9,7 @@ import { CalendarCheck, CalendarDays, Lock, Users } from 'lucide-react'
 import { formatMoney, freeCancellationUntil, policyOf, quote, rangeProblem } from '../../lib/booking'
 import { formatDate } from '../../lib/dates'
 import { searchString } from '../../lib/search'
+import { track } from '@vercel/analytics'
 import { startCheckout } from '../../server/actions/checkout'
 import type { ISODate, Stay } from '../../types'
 import { PhotoFrame } from '../ui/PhotoFrame'
@@ -58,7 +59,10 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
     setFailure(null)
     // Holds the dates, then sends the guest to Stripe's payment page
     const res = await startCheckout({ ...v, staySlug: stay.slug, checkIn, checkOut, guests }).catch(() => ({ error: 'Something went wrong. Nothing has been charged; please try again.' }))
-    if ('url' in res) window.location.assign(res.url)
+    if ('url' in res) {
+      track('Checkout started', { apartment: stay.slug, nights: q.nights, payment })
+      window.location.assign(res.url)
+    }
     else setFailure(res.error)
   })
 
@@ -85,7 +89,7 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
       <div className="space-y-6">
         <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h2 className="text-xl font-extrabold">Who is staying?</h2>
-          <p className="mt-2 text-text">We use these to confirm your booking and send your arrival guide.</p>
+          <p className="mt-2 text-text">We use these to confirm your booking and send your check-in details.</p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="firstName" className={label}>
@@ -195,7 +199,8 @@ export function BookingForm({ stay, checkIn, checkOut, guests }: Props) {
         </div>
       </div>
 
-      <aside>
+      {/* Phones: the summary (photo, dates, price) comes first, above the form; wide screens: on the right */}
+      <aside className="order-first lg:order-none">
         <div className="rounded-2xl border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-[88px]">
           <div className="flex gap-4">
             <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl">

@@ -1,33 +1,88 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Sunlit: warm cream surfaces, near-black text and a bright coral for every booking action */
-  --color-coral: #ff5a3c;
-  --color-coral-hover: #ec4526;
-  --color-coral-tint: #ffebe5;
-  --color-ink: #1f1a17;
-  --color-ink-soft: #3a332e;
-  /* Star ratings */
-  --color-gold: #f5a524;
+  /*
+   * InsightPro: the logo's deep navy and warm gold on soft cream, with an editorial serif.
+   * Token names are shared with the other design; here "coral" is the navy used for every
+   * booking action, and "brass" is the gold used for small accents and labels.
+   */
+  --color-coral: #14213d;
+  --color-coral-hover: #0b1630;
+  --color-coral-tint: #e8ebf1;
+  --color-ink: #101828;
+  --color-ink-soft: #24304a;
+  /* Star ratings and gold details */
+  --color-gold: #c39a55;
+  --color-brass: #8c6a2e;
+  --color-brass-light: #d9b77a;
   /* The logo's own colours, kept for the brand mark */
   --color-brand-navy: #101b37;
   --color-brand-gold: #d2a15f;
+  --color-navy-deep: #0b1324;
 
+  --color-page: #f8f4ed;
+  --color-cream: #f1eadf;
+  --color-surface: #f1eadf;
+  --color-line: #e5dccd;
+  --color-line-strong: #cdbfa8;
+  --color-text: #414755;
+  --color-muted: #676c78;
+  --color-ok: #17703a;
+  --color-ok-tint: #e5f2e8;
+  --color-danger: #b42318;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-hero-zoom: hero-zoom 18s var(--ease-soft) both;
+  --animate-rise: rise 0.9s var(--ease-soft) both;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes hero-zoom {
+    from { transform: scale(1.12); }
+    to { transform: scale(1); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+/* The admin keeps its own working colours and font */
+[data-admin] {
+  --color-coral: #d8391d;
+  --color-coral-hover: #c13217;
+  --color-coral-tint: #ffebe5;
+  --color-ink: #1f1a17;
+  --color-ink-soft: #3a332e;
+  --color-gold: #f5a524;
   --color-page: #fffaf5;
   --color-cream: #fff3e8;
   --color-surface: #fff3e8;
   --color-line: #f0e4d8;
   --color-line-strong: #ddcdbd;
   --color-text: #4a423c;
-  --color-muted: #857a72;
+  --color-muted: #766b63;
   --color-ok: #17803d;
   --color-ok-tint: #e7f6ec;
   --color-danger: #c62a1a;
-
   --font-display: var(--font-bricolage), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/*
+ * Public site headings: the serif reads best at a regular weight, so it wins over the bold
+ * weights set on individual headings (this rule sits outside the layers on purpose).
+ */
+[data-site] :is(h1, h2, h3, .font-display):not(.font-sans) {
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
 
 @layer base {
   html {
@@ -43,6 +98,11 @@
   h3 {
     @apply font-display text-ink;
     letter-spacing: -0.02em;
+  }
+
+  /* Small uppercase labels above headings */
+  .eyebrow {
+    @apply font-sans text-xs font-semibold tracking-[0.22em] uppercase;
   }
 
   /* Tailwind v4 no longer gives buttons a pointer cursor, so restore it for everything clickable */

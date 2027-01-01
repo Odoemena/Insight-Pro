@@ -55,19 +55,24 @@ export function Popover({ open, onClose, anchor, title, children, align = 'left'
     }
   }, [open, onClose, anchor])
 
-  // A drop-down that runs past the bottom of the window scrolls into view, without pushing its field under the menu bar
+  // A panel that runs off the screen scrolls into view: a drop-down past the bottom (without pushing its field under
+  // the menu bar), or one opening upwards that would sit under the menu bar
   useEffect(() => {
     if (!open || sheet) return
     const frame = requestAnimationFrame(() => {
       const box = panel.current?.getBoundingClientRect()
       const field = anchor.current?.getBoundingClientRect()
       if (!box || !field) return
+      if (above) {
+        if (box.top < HEADER_SPACE) window.scrollBy({ top: box.top - HEADER_SPACE, behavior: 'smooth' })
+        return
+      }
       const overflow = box.bottom - window.innerHeight + 16
       const room = field.top - HEADER_SPACE
       if (overflow > 0 && room > 0) window.scrollBy({ top: Math.min(overflow, room), behavior: 'smooth' })
     })
     return () => cancelAnimationFrame(frame)
-  }, [open, sheet, anchor])
+  }, [open, sheet, anchor, above])
 
   const place = align === 'right' ? 'right-0' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0'
 

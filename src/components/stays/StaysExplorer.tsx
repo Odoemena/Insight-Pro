@@ -3,8 +3,8 @@
 import { useMemo, useState } from 'react'
 import { List, Map as MapIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { fromPrice, quote, rangeProblem } from '../../lib/booking'
-import { formatRange } from '../../lib/dates'
+import { fromPrice, quote, rangeProblem, stayIssue } from '../../lib/booking'
+import { addDays, formatDate, formatRange } from '../../lib/dates'
 import { searchString } from '../../lib/search'
 import type { SearchQuery, Stay } from '../../types'
 import { SearchBar } from '../booking/SearchBar'
@@ -47,18 +47,32 @@ export function StaysExplorer({ stays, initial }: Props) {
     const list = stays.filter((s) => s.guests >= query.guests && chips.every((k) => CHIPS.find((c) => c.key === k)!.test(s)))
     const order = (a: Stay, b: Stay) =>
       sort === 'price' ? price(a) - price(b) : sort === 'rating' ? (b.rating?.score ?? 0) - (a.rating?.score ?? 0) : 0
-    // Apartments free for the dates always come first
-    return list.sort((a, b) => Number(!free(a)) - Number(!free(b)) || order(a, b))
+    // Free for the dates first, then those free for a slightly longer stay, then booked ones
+    const rank = (s: Stay) => {
+      if (free(s)) return 0
+      const issue = stayIssue(s, query.checkIn!, query.checkOut!)
+      return issue?.kind === 'min-nights' && issue.extendTo ? 1 : 2
+    }
+    return list.sort((a, b) => rank(a) - rank(b) || order(a, b))
   }, [stays, query, chips, sort])
 
   const available = results.filter(free).length
+  /** Free for the dates, but the stay is shorter than their minimum: a longer search would show them */
+  const tooShort = dated
+    ? results.flatMap((s) => {
+        const issue = stayIssue(s, query.checkIn!, query.checkOut!)
+        return issue?.kind === 'min-nights' && issue.extendTo ? [issue.minNights] : []
+      })
+    : []
+  const longerNights = tooShort.length ? Math.min(...tooShort) : 0
   const toggle = (k: string) => setChips((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]))
 
   return (
     <>
       <div className="border-b border-line bg-surface">
         <div className="mx-auto w-full max-w-[1400px] px-5 py-4 sm:px-8">
-          <SearchBar initial={query} onSearch={search} />
+          {/* Keyed by the search, so it shows new dates set from elsewhere (e.g. “Search 2 nights”) */}
+          <SearchBar key={`${query.checkIn}|${query.checkOut}|${query.guests}`} initial={query} onSearch={search} />
         </div>
       </div>
 
@@ -113,6 +127,22 @@ export function StaysExplorer({ stays, initial }: Props) {
             <p className="mt-5 rounded-full bg-coral-tint px-4 py-3 text-sm font-semibold text-ink">
               Add your dates above to see which apartments are free and the total price for your stay.
             </p>
+          )}
+
+          {longerNights > 0 && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-coral-tint px-4 py-3 text-sm font-semibold text-ink">
+              <p>
+                {tooShort.length === 1 ? '1 apartment is' : `${tooShort.length} apartments are`} free from {formatDate(query.checkIn!)}, but{' '}
+                {tooShort.length === 1 ? 'needs' : 'need'} a stay of at least {longerNights} nights.
+              </p>
+              <button
+                type="button"
+                onClick={() => search({ ...query, checkOut: addDays(query.checkIn!, longerNights) })}
+                className="h-9 shrink-0 rounded-full bg-ink px-4 font-bold text-white"
+              >
+                Search {longerNights} nights
+              </button>
+            </div>
           )}
 
           <div className="mt-5 space-y-4">

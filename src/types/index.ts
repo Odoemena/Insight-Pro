@@ -115,8 +115,35 @@ export type StayRecord = Omit<Stay, 'booked' | 'policy'> & {
   status: StayStatus
   /** Only the rules that differ from Settings */
   policyOverride?: Partial<Policy>
+  /**
+   * Private: emailed to guests about 3 days before check-in, never shown on the website.
+   * The guide is only sent once the address and door code are filled in.
+   */
+  arrivalGuide?: ArrivalGuide
+  /** Airbnb (or any iCal) calendar: dates booked there are closed here. Private. */
+  calendarSync?: CalendarSync
   createdAt: string
   updatedAt: string
+}
+
+export type ArrivalGuide = {
+  address: string
+  doorCode: string
+  wifiName: string
+  wifiPassword: string
+  parking: string
+  directions: string
+  notes: string
+}
+
+export type CalendarSync = {
+  /** The "export calendar" link from Airbnb (Listing › Availability › Connect calendars) */
+  importUrl: string
+  /** Nights taken on the other site, [from, to), as of the last sync */
+  ranges: { from: ISODate; to: ISODate }[]
+  syncedAt?: string
+  /** Why the last sync failed; cleared when one works */
+  error?: string
 }
 
 export type BookingStatus = 'pending' | 'confirmed' | 'checked-in' | 'checked-out' | 'cancelled' | 'no-show'
@@ -176,6 +203,16 @@ export type Booking = {
   }
   /** Secret part of the guest's "pay your balance" link */
   payToken?: string
+  /** When the arrival guide (address, door code, Wi-Fi) was emailed */
+  arrivalGuideSentAt?: string
+  /** Money given back so far, in pounds (through Stripe for online payments) */
+  refunded?: number
+  /** After check-out the guest is emailed a link to review their stay */
+  reviewRequestedAt?: string
+  /** Secret part of that review link */
+  reviewToken?: string
+  /** When the guest sent their review (one per booking) */
+  reviewedAt?: string
 }
 
 /** Dates closed to bookings: owner use, maintenance, deep clean */
@@ -220,7 +257,21 @@ export type Message = { id: string; name: string; email: string; phone: string; 
 export type Subscriber = { id: string; name: string; email: string; source: string; createdAt: string; unsubscribed?: boolean }
 
 export type Settings = {
-  business: { email: string; phone: string; whatsapp: string; instagram: string }
+  business: {
+    email: string
+    phone: string
+    whatsapp: string
+    instagram: string
+    /** e.g. "within 2 hours, 8am to 10pm"; shown on the Contact page and the host card */
+    replyTime?: string
+    /** Company details for the footer (UK companies must show these on their website) */
+    legalName?: string
+    companyNumber?: string
+    registeredIn?: string
+    registeredOffice?: string
+  }
+  /** "Meet your host" on the About and apartment pages; hidden until a name is set */
+  host?: { name: string; intro: string; photo: string }
   policy: Policy
   bookings: {
     /** Off: guests can browse but not book; they see `closedMessage` */

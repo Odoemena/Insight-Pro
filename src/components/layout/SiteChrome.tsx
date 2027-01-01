@@ -21,7 +21,7 @@ export function SiteChrome({ children, email, announcement }: Props) {
         Skip to content
       </a>
       {notice && (
-        <div className="bg-coral px-4 py-2 text-center text-sm font-semibold text-ink">
+        <div className="bg-navy-deep px-4 py-2.5 text-center text-sm font-medium tracking-wide text-brass-light">
           {announcement.link ? (
             <Link href={announcement.link} className="underline-offset-4 hover:underline">
               {notice}
@@ -33,7 +33,7 @@ export function SiteChrome({ children, email, announcement }: Props) {
       )}
       <Header onOpenMenu={openMenu} />
       <MobileMenu open={menuOpen} onClose={closeMenu} email={email} />
-      <main id="main" tabIndex={-1} className="outline-none">
+      <main id="main" tabIndex={-1} className="pb-24 outline-none">
         {children}
       </main>
     </>

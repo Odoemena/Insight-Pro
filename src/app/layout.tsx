@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Inter } from 'next/font/google'
+import { Bricolage_Grotesque, Fraunces, Inter } from 'next/font/google'
 import '../app.css'
 import { site } from '../content/site'
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-bricolage', display: 'swap' })
+// The public site's headings: an editorial serif with true italics
+const serif = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--font-fraunces', display: 'swap' })
+// Body text everywhere; Bricolage (above) is only for the admin's headings
 const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
 
 export const metadata: Metadata = {
@@ -23,11 +26,11 @@ export const metadata: Metadata = {
   },
 }
 
-export const viewport: Viewport = { themeColor: '#fffaf5' }
+export const viewport: Viewport = { themeColor: '#f8f4ed' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en-GB" className={`${serif.variable} ${display.variable} ${sans.variable}`}>
       <body>
         {children}
       </body>

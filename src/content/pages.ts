@@ -16,7 +16,7 @@ export const faqs: { group: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: 'How do I know the dates are really free?',
-        a: 'Our calendar updates from every booking, including those made on Airbnb, so dates you can select are genuinely available. While you pay, the dates are held for you so nobody else can take them.',
+        a: 'We keep this calendar up to date, and the dates you can pick are checked against every booking we hold. While you pay, the dates are held for you so nobody else can take them.',
       },
       {
         q: 'Can I pay a deposit instead of the full amount?',
@@ -41,7 +41,7 @@ export const faqs: { group: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: 'How do I get in?',
-        a: 'Every apartment has self check-in. A few days before you arrive we email your arrival guide with the address, directions, parking details and your door code.',
+        a: 'Every apartment has self check-in. About 3 days before you arrive, we email your arrival guide with the address, directions, parking, Wi-Fi and your door code. Booking last minute? It comes straight after you pay.',
       },
       {
         q: 'Is there parking?',
@@ -86,9 +86,9 @@ export const about = {
   ],
   values: [
     { title: 'Spotless, every time', body: 'Professionally cleaned between every stay, with fresh linen and towels.' },
-    { title: 'Easy arrivals', body: 'Self check-in with a door code, and a clear arrival guide before you travel.' },
+    { title: 'Easy arrivals', body: 'Self check-in with a door code, and an arrival guide emailed before you travel.' },
     { title: 'A real person to talk to', body: 'Questions before or during your stay go straight to us.' },
-    { title: 'Honest prices', body: 'The price you see includes everything. No platform fees, no surprises.' },
+    { title: 'Honest prices', body: 'No platform fees. The one-off cleaning fee is shown next to every price, before you pay.' },
   ],
 }
 
@@ -165,7 +165,7 @@ export const policies: Record<string, PolicyDoc> = {
     sections: [
       {
         heading: 'Arrival and departure',
-        body: [`Check-in from ${site.checkInFrom}.`, `Check-out by ${site.checkOutBy}.`, 'Your door code is sent in your arrival guide.'],
+        body: [`Check-in from ${site.checkInFrom}.`, `Check-out by ${site.checkOutBy}.`, 'Your door code is in the arrival guide we email about 3 days before you arrive, or straight after you pay if you book last minute.'],
       },
       {
         heading: 'In the apartment',

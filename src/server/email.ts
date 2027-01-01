@@ -1,13 +1,13 @@
 import { Resend } from 'resend'
-import { formatMoney } from '../lib/booking'
+import { arrivesSoon, formatMoney } from '../lib/booking'
 import { addDays, formatDate, today } from '../lib/dates'
-import type { Booking, Db } from '../types'
+import type { ArrivalGuide, Booking, Db } from '../types'
 import { effectivePolicy } from './public'
 
 /*
  * Email through Resend (https://resend.com). Settings in .env.local / the server:
  *   RESEND_API_KEY     re_…
- *   EMAIL_FROM         e.g. InsightPro <bookings@insightpro.co.uk> (the domain must be verified in Resend)
+ *   EMAIL_FROM         e.g. InsightPro <bookings@insightproproperties.com> (the domain must be verified in Resend)
  *   RESEND_SEGMENT_ID  optional: newsletter subscribers are also added to this segment
  *
  * Without RESEND_API_KEY nothing is sent (the forms and bookings still work), which keeps
@@ -23,10 +23,11 @@ const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:539
 
 type Mail = { to: string; subject: string; html: string; text: string; replyTo?: string; key?: string }
 
-async function send(m: Mail) {
+/** True when Resend accepted the email */
+async function send(m: Mail): Promise<boolean> {
   if (!emailConfigured()) {
     console.info(`[email skipped: RESEND_API_KEY not set] to ${m.to}: ${m.subject}`)
-    return
+    return false
   }
   try {
     const { error } = await resend().emails.send(
@@ -35,8 +36,10 @@ async function send(m: Mail) {
       m.key ? { idempotencyKey: m.key } : undefined,
     )
     if (error) console.error(`Email to ${m.to} failed:`, error.message)
+    return !error
   } catch (e) {
     console.error(`Email to ${m.to} failed:`, e)
+    return false
   }
 }
 
@@ -49,7 +52,7 @@ function layout(heading: string, body: string) {
   return `<!doctype html><html><body style="margin:0;background:#fff3e8;font-family:Arial,Helvetica,sans-serif;color:#1f1a17">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff3e8;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#ec4526;padding:18px 28px;color:#ffffff;font-size:20px;font-weight:bold">InsightPro</td></tr>
+<tr><td style="background:#d8391d;padding:18px 28px;color:#ffffff;font-size:20px;font-weight:bold">InsightPro</td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${esc(heading)}</h1>
 ${body}
@@ -122,7 +125,7 @@ export async function sendWelcomeEmail(c: { email: string; name: string }) {
       `Welcome, ${first}`,
       p('Thanks for signing up. We’ll email you now and then with offers, new apartments and things to do in the Jewellery Quarter. No more than a couple of times a month.') +
         p(`You can unsubscribe at any time from the link in any of our emails, or just reply to this one.`) +
-        p(`<a href="${siteUrl()}/stays" style="display:inline-block;background:#ec4526;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">See our apartments</a>`),
+        p(`<a href="${siteUrl()}/stays" style="display:inline-block;background:#d8391d;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">See our apartments</a>`),
     ),
     text: text([`Welcome, ${first}`, '', 'Thanks for signing up. We’ll email you now and then with offers, new apartments and things to do in the Jewellery Quarter.', '', 'Unsubscribe at any time from the link in any of our emails, or reply to this one.', '', `${siteUrl()}/stays`]),
     key: `welcome-${c.email}-${today()}`,
@@ -152,6 +155,25 @@ export async function sendBookingEmails(db: Db, b: Booking) {
     ...(balance > 0 ? ([['Balance', `${formatMoney(balance)}, due ${formatDate(balanceDue, 'long')}`]] as [string, string][]) : []),
   ]
 
+  // Last-minute stays get the arrival guide straight after payment, if the property's guide is filled in.
+  // If it isn't, the team is told to send the door code themselves, as the guest arrives soon.
+  const g = db.stays.find((s) => s.slug === b.staySlug)?.arrivalGuide
+  const ready = !!(g?.address && g.doorCode)
+  const soon = arrivesSoon(b.checkIn)
+  const guideLine = soon
+    ? ready
+      ? 'Your arrival guide with the address, door code, Wi-Fi and parking follows in a separate email in the next few minutes.'
+      : 'As you’re arriving soon, we’ll email you the address, door code, Wi-Fi and parking details shortly, well before check-in.'
+    : `About 3 days before you arrive, on ${formatDate(addDays(b.checkIn, -3), 'long')}, we’ll email you the address, door code, Wi-Fi and parking details.`
+  const teamGuideText = soon
+    ? ready
+      ? 'Check-in is soon, so the arrival guide (address, door code, Wi-Fi) was emailed to the guest straight away.'
+      : `ACTION NEEDED: check-in is ${formatDate(b.checkIn, 'long')}, but this property has no arrival guide (address and door code), so the guest has NOT been sent them. Fill in the property's arrival guide and press "Send arrival guide" on the booking, or contact the guest now.`
+    : ready
+      ? `The arrival guide (address, door code, Wi-Fi) is emailed to the guest automatically on ${formatDate(addDays(b.checkIn, -3), 'long')}.`
+      : `This property has no arrival guide yet. Fill in its address and door code before ${formatDate(addDays(b.checkIn, -3), 'long')}, when it is emailed to the guest automatically.`
+  const teamGuideNote = soon && !ready ? p(`<b style="color:#b42318">${esc(teamGuideText)}</b>`) : p(esc(teamGuideText))
+
   await Promise.all([
     send({
       to: b.guest.email,
@@ -163,7 +185,7 @@ export async function sendBookingEmails(db: Db, b: Booking) {
           rows(details) +
           (freeUntil >= today() ? p(`<b>Free cancellation</b> until ${formatDate(freeUntil, 'long')}.`) : '') +
           (balance > 0 ? p(`We’ll take the balance of ${formatMoney(balance)} from the same card on ${formatDate(balanceDue, 'long')}. You don’t need to do anything.`) : '') +
-          p('We’ll send the address, door code and arrival guide a few days before you arrive. If anything changes, or you have a question, just reply to this email.'),
+          p(`${guideLine} If anything changes, or you have a question, just reply to this email.`),
       ),
       text: text([
         `You’re booked, ${b.guest.firstName}!`,
@@ -172,7 +194,7 @@ export async function sendBookingEmails(db: Db, b: Booking) {
         '',
         freeUntil >= today() && `Free cancellation until ${formatDate(freeUntil, 'long')}.`,
         balance > 0 && `We’ll take the balance of ${formatMoney(balance)} from the same card on ${formatDate(balanceDue, 'long')}. You don’t need to do anything.`,
-        'We’ll send the address, door code and arrival guide a few days before you arrive. Reply to this email with any questions.',
+        `${guideLine} Reply to this email with any questions.`,
       ]),
       key: `booking-confirmed-${b.id}`,
     }),
@@ -184,9 +206,10 @@ export async function sendBookingEmails(db: Db, b: Booking) {
         'New online booking',
         rows([['Guest', `${b.guest.firstName} ${b.guest.lastName}`], ['Email', b.guest.email], ['Phone', b.guest.phone], ...details, ['Arrival', b.arrival || '–']]) +
           (b.guestNotes ? p(`<b>From the guest:</b> ${esc(b.guestNotes)}`) : '') +
+          teamGuideNote +
           p(`<a href="${siteUrl()}/admin/bookings/${b.id}">Open the booking in the admin</a>`),
       ),
-      text: text([`New online booking ${b.ref}`, `${b.guest.firstName} ${b.guest.lastName}, ${b.guest.email}, ${b.guest.phone}`, ...details.map(([k, v]) => `${k}: ${v}`), b.guestNotes && `From the guest: ${b.guestNotes}`]),
+      text: text([`New online booking ${b.ref}`, `${b.guest.firstName} ${b.guest.lastName}, ${b.guest.email}, ${b.guest.phone}`, ...details.map(([k, v]) => `${k}: ${v}`), b.guestNotes && `From the guest: ${b.guestNotes}`, '', teamGuideText]),
       key: `booking-notify-${b.id}`,
     }),
   ])
@@ -204,7 +227,7 @@ export async function sendBalancePaidEmail(db: Db, b: Booking, amount: number) {
       `Thanks, ${b.guest.firstName}. You’re all paid up`,
       p(`We’ve received the balance of <b>${formatMoney(amount)}</b> for your stay at ${esc(stayName)}.`) +
         rows([['Booking reference', b.ref], ['Check-in', formatDate(b.checkIn, 'long')], ['Total paid', formatMoney(b.paid)]]) +
-        p('We’ll send the address, door code and arrival guide a few days before you arrive.'),
+        p(arrivesSoon(b.checkIn) ? 'Your arrival guide with the address, door code, Wi-Fi and parking will be with you shortly, in a separate email.' : `About 3 days before you arrive, on ${formatDate(addDays(b.checkIn, -3), 'long')}, we’ll email you the address, door code, Wi-Fi and parking details.`),
     ),
     text: text([`Thanks, ${b.guest.firstName}. You’re all paid up.`, '', `We’ve received the balance of ${formatMoney(amount)} for ${stayName} (${b.ref}).`, `Total paid: ${formatMoney(b.paid)}`]),
     key: `balance-paid-${b.id}-${b.stripe?.balancePaymentIntentId ?? ''}`,
@@ -222,7 +245,7 @@ export async function sendBalanceLinkEmail(db: Db, b: Booking, amount: number, w
       html: layout(
         `Please pay your balance, ${b.guest.firstName}`,
         p(`We tried to take the balance of <b>${formatMoney(amount)}</b> for your stay at ${esc(stayName)} (${formatDate(b.checkIn, 'long')}), but it didn’t go through. This often just means your bank wants you to approve it.`) +
-          p(`<a href="${link}" style="display:inline-block;background:#ec4526;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Pay ${formatMoney(amount)} securely</a>`) +
+          p(`<a href="${link}" style="display:inline-block;background:#d8391d;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Pay ${formatMoney(amount)} securely</a>`) +
           p('Please pay before you arrive so we can send your arrival details. If you have any trouble, just reply to this email.'),
       ),
       text: text([`Please pay your balance, ${b.guest.firstName}`, '', `We tried to take the balance of ${formatMoney(amount)} for ${stayName} (${b.ref}), but it didn’t go through.`, '', `Pay securely here: ${link}`]),
@@ -242,4 +265,103 @@ export async function sendBalanceLinkEmail(db: Db, b: Booking, amount: number, w
       key: `balance-link-team-${b.id}-${today()}`,
     }),
   ])
+}
+
+/* ---------- Arrival guide, cancellation, review request ---------- */
+
+const cta = (href: string, label: string) =>
+  p(`<a href="${href}" style="display:inline-block;background:#d8391d;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${esc(label)}</a>`)
+/** Admin-typed text: escaped, line breaks kept */
+const para = (s: string) => esc(s).replace(/\r?\n/g, '<br>')
+
+/** About 3 days before check-in: address, door code, Wi-Fi, parking. Returns true once sent. */
+export async function sendArrivalGuideEmail(db: Db, b: Booking, guide: ArrivalGuide) {
+  const record = db.stays.find((s) => s.slug === b.staySlug)
+  const stayName = record?.name ?? b.staySlug
+  const policy = effectivePolicy(db, record ?? {})
+  const wifi = [guide.wifiName && `Network: ${guide.wifiName}`, guide.wifiPassword && `Password: ${guide.wifiPassword}`].filter(Boolean).join(' · ')
+  const sections: [string, string][] = [
+    ['Address', guide.address],
+    ['Getting in', guide.doorCode],
+    ['Wi-Fi', wifi],
+    ['Parking', guide.parking],
+    ['Getting there', guide.directions],
+    ['Good to know', guide.notes],
+  ].filter((s): s is [string, string] => Boolean(s[1]))
+  const { phone, whatsapp, email } = db.settings.business
+  return send({
+    to: b.guest.email,
+    replyTo: email,
+    subject: `Your arrival guide for ${stayName} (${formatDate(b.checkIn, 'medium')})`,
+    html: layout(
+      `See you soon, ${b.guest.firstName}`,
+      p(`Here is everything you need for your stay at <b>${esc(stayName)}</b>. Please keep this email private: it has your door code.`) +
+        rows([['Booking reference', b.ref], ['Check-in', `${formatDate(b.checkIn, 'long')}, from ${policy.checkInFrom}`], ['Check-out', `${formatDate(b.checkOut, 'long')}, by ${policy.checkOutBy}`]]) +
+        sections.map(([title, body]) => p(`<b>${esc(title)}</b><br>${para(body)}`)).join('') +
+        p(`Need anything? Reply to this email${phone ? `, call ${esc(phone)}` : ''}${whatsapp ? ' or message us on WhatsApp' : ''}.`),
+    ),
+    text: text([
+      `See you soon, ${b.guest.firstName}`,
+      '',
+      `${stayName} · ${b.ref}`,
+      `Check-in: ${formatDate(b.checkIn, 'long')}, from ${policy.checkInFrom}`,
+      `Check-out: ${formatDate(b.checkOut, 'long')}, by ${policy.checkOutBy}`,
+      '',
+      ...sections.flatMap(([title, body]) => [`${title}:`, body, '']),
+      phone && `Phone: ${phone}`,
+    ]),
+    key: `arrival-guide-${b.id}`,
+  })
+}
+
+/** After a cancellation: what was refunded and when it arrives */
+export async function sendCancellationEmail(db: Db, b: Booking, refund: { amount: number; online: boolean }) {
+  const stayName = db.stays.find((s) => s.slug === b.staySlug)?.name ?? b.staySlug
+  const refundLine =
+    refund.amount > 0
+      ? refund.online
+        ? `We’ve refunded <b>${formatMoney(refund.amount)}</b> to the card you paid with. It usually shows within 5 to 10 working days, depending on your bank.`
+        : `A refund of <b>${formatMoney(refund.amount)}</b> is on its way to you.`
+      : 'No refund is due for this cancellation under our cancellation policy.'
+  await send({
+    to: b.guest.email,
+    replyTo: db.settings.business.email,
+    subject: `Booking cancelled: ${stayName}, ${formatDate(b.checkIn, 'medium')} (${b.ref})`,
+    html: layout(
+      'Your booking is cancelled',
+      p(`Hello ${esc(b.guest.firstName)}, your booking at ${esc(stayName)} has been cancelled.`) +
+        rows([['Booking reference', b.ref], ['Dates', `${formatDate(b.checkIn, 'medium')} – ${formatDate(b.checkOut, 'medium')}`], ['Refund', formatMoney(refund.amount)]]) +
+        p(refundLine) +
+        p('If you didn’t expect this, or have any questions, just reply to this email. We’d love to host you another time.'),
+    ),
+    text: text([
+      'Your booking is cancelled',
+      '',
+      `${stayName} · ${b.ref} · ${formatDate(b.checkIn, 'medium')} – ${formatDate(b.checkOut, 'medium')}`,
+      refundLine.replace(/<\/?b>/g, ''),
+      '',
+      'Questions? Just reply to this email.',
+    ]),
+    key: `cancelled-${b.id}`,
+  })
+}
+
+/** The day after check-out: a link to review the stay. Returns true once sent. */
+export async function sendReviewRequestEmail(db: Db, b: Booking) {
+  const stayName = db.stays.find((s) => s.slug === b.staySlug)?.name ?? b.staySlug
+  const link = `${siteUrl()}/review/${b.id}?t=${b.reviewToken}`
+  return send({
+    to: b.guest.email,
+    replyTo: db.settings.business.email,
+    subject: `How was your stay at ${stayName}?`,
+    html: layout(
+      `How was your stay, ${b.guest.firstName}?`,
+      p(`Thank you for staying at <b>${esc(stayName)}</b>. We hope you had a lovely time.`) +
+        p('Would you take a minute to rate your stay? Your review helps other guests choose, and helps us keep improving.') +
+        cta(link, 'Leave a review') +
+        p('If anything wasn’t right, please reply to this email and tell us directly.'),
+    ),
+    text: text([`How was your stay, ${b.guest.firstName}?`, '', `Thank you for staying at ${stayName}.`, `Leave a review: ${link}`]),
+    key: `review-request-${b.id}`,
+  })
 }
