@@ -1,22 +1,37 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, LogIn, LogOut, Plus } from 'lucide-react'
-import { Card, LinkButton, PageHead, PaymentBadge, Stat, StatusBadge, Table, td } from '../../../components/admin/ui'
+import { AutoSubmitSelect } from '../../../components/admin/AutoSubmitSelect'
+import { btn, Card, inputClass, LinkButton, PageHead, PaymentBadge, Stat, StatusBadge, Table, td } from '../../../components/admin/ui'
 import { formatMoney } from '../../../lib/booking'
 import { formatDate, formatRange, today } from '../../../lib/dates'
-import { monthBounds, percent, periodReport, todayLists } from '../../../server/reports'
+import { MONTH_NAMES, monthlyBreakdown, percent, periodBounds, periodReport, previousPeriod, reportYears, todayLists } from '../../../server/reports'
 import { readDb } from '../../../server/store'
 import type { Booking } from '../../../types'
 
 export const metadata: Metadata = { title: 'Dashboard' }
 
-export default async function Dashboard() {
+type Props = { searchParams: Promise<{ year?: string; month?: string }> }
+
+export default async function Dashboard({ searchParams }: Props) {
   const db = await readDb()
   const now = today()
-  const month = monthBounds(0)
-  const next = monthBounds(1)
-  const report = periodReport(db, month.from, month.to)
-  const nextReport = periodReport(db, next.from, next.to)
+  const params = await searchParams
+  const years = reportYears(db)
+  const thisYear = Number(now.slice(0, 4))
+  const thisMonth = Number(now.slice(5, 7)) - 1
+  // The period being looked at: this month unless the picker says otherwise
+  const year = years.includes(Number(params.year)) ? Number(params.year) : thisYear
+  const monthParam = params.month ?? (params.year ? 'all' : String(thisMonth + 1))
+  const month = monthParam === 'all' ? null : Math.min(11, Math.max(0, (Number(monthParam) || thisMonth + 1) - 1))
+  const period = periodBounds(year, month)
+  const report = periodReport(db, period.from, period.to)
+  const [prevYear, prevMonth] = previousPeriod(year, month)
+  const prev = periodBounds(prevYear, prevMonth)
+  const prevReport = periodReport(db, prev.from, prev.to)
+  const months = month === null ? monthlyBreakdown(db, year) : []
+  const isNow = year === thisYear && month === thisMonth
+  const periodHref = (y: number, m: number | null) => `/admin?year=${y}&month=${m === null ? 'all' : m + 1}`
   const lists = todayLists(db, now)
   const stayName = (slug: string) => db.stays.find((s) => s.slug === slug)?.name ?? slug
   const guest = (b: Booking) => `${b.guest.firstName} ${b.guest.lastName}`
@@ -41,6 +56,35 @@ export default async function Dashboard() {
         }
       />
 
+      <form key={`${year}-${month}`} action="/admin" className="mb-6 flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-sm font-semibold text-muted">Showing figures for</span>
+        <AutoSubmitSelect name="month" defaultValue={month === null ? 'all' : String(month + 1)} className={`${inputClass} w-auto pr-8`} aria-label="Month" style={{ width: "auto", minWidth: "11rem" }}>
+          <option value="all">The whole year</option>
+          {MONTH_NAMES.map((name, i) => (
+            <option key={name} value={i + 1}>
+              {name}
+            </option>
+          ))}
+        </AutoSubmitSelect>
+        <AutoSubmitSelect name="year" defaultValue={String(year)} className={`${inputClass} w-auto pr-8`} aria-label="Year" style={{ width: "auto", minWidth: "7rem" }}>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </AutoSubmitSelect>
+        <noscript>
+          <button type="submit" className={btn('primary')}>
+            Show
+          </button>
+        </noscript>
+        {!isNow && (
+          <Link href="/admin" className={btn('ghost')}>
+            Back to this month
+          </Link>
+        )}
+      </form>
+
       {(pending.length > 0 || newMessages.length > 0 || !db.settings.bookings.accepting) && (
         <div className="mb-6 space-y-2">
           {!db.settings.bookings.accepting && (
@@ -62,11 +106,44 @@ export default async function Dashboard() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat tone="ink" label={`Revenue · ${month.label}`} value={formatMoney(report.revenue)} note={`${formatMoney(nextReport.revenue)} on the books for ${next.label}`} />
-        <Stat label="Occupancy this month" value={percent(report.occupancy)} note={`${report.nights} nights booked · next month ${percent(nextReport.occupancy)}`} />
-        <Stat label="Average nightly rate" value={formatMoney(Math.round(report.adr))} note="Across nights booked this month" />
+        <Stat tone="ink" label={`Revenue · ${period.label}`} value={formatMoney(report.revenue)} note={`${formatMoney(prevReport.revenue)} in ${prev.label}`} />
+        <Stat label={`Occupancy · ${period.label}`} value={percent(report.occupancy)} note={`${report.nights} night${report.nights === 1 ? '' : 's'} booked · ${percent(prevReport.occupancy)} in ${prev.label}`} />
+        <Stat label="Average nightly rate" value={formatMoney(Math.round(report.adr))} note={`Across nights booked in ${period.label}`} />
         <Stat tone="amber" label="Still to collect" value={formatMoney(owedTotal)} note={`On ${lists.owed.length} upcoming booking${lists.owed.length === 1 ? '' : 's'}`} />
       </div>
+
+      {month === null && (
+        <Card title={`Month by month · ${year}`} className="mt-6" pad={false}>
+          <Table compact head={['Month', 'Nights', 'Occupancy', 'Revenue']}>
+            {months.map((m) => (
+              <tr key={m.month} className="hover:bg-surface/60">
+                <td className={td}>
+                  <Link href={periodHref(year, m.month)} className="font-semibold text-ink hover:underline">
+                    {m.name}
+                  </Link>
+                  {year === thisYear && m.month === thisMonth && <span className="ml-2 text-xs text-muted">this month</span>}
+                </td>
+                <td className={`${td} tabular-nums`}>{m.nights}</td>
+                <td className={td}>
+                  <div className="flex items-center gap-2">
+                    <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface">
+                      <span className="block h-full rounded-full bg-coral" style={{ width: percent(Math.min(1, m.occupancy)) }} />
+                    </span>
+                    <span className="tabular-nums">{percent(m.occupancy)}</span>
+                  </div>
+                </td>
+                <td className={`${td} font-semibold tabular-nums`}>{formatMoney(m.revenue)}</td>
+              </tr>
+            ))}
+            <tr className="border-t-2 border-line">
+              <td className={`${td} font-bold text-ink`}>Total {year}</td>
+              <td className={`${td} font-bold tabular-nums`}>{report.nights}</td>
+              <td className={`${td} font-bold tabular-nums`}>{percent(report.occupancy)}</td>
+              <td className={`${td} font-bold text-ink tabular-nums`}>{formatMoney(report.revenue)}</td>
+            </tr>
+          </Table>
+        </Card>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <TodayCard title="Arriving today" icon={<LogIn className="h-4 w-4" />} items={lists.arrivals} empty="No arrivals today" stayName={stayName} guest={guest} />
@@ -98,7 +175,7 @@ export default async function Dashboard() {
           </Table>
         </Card>
 
-        <Card title={`By property · ${month.label}`} pad={false}>
+        <Card title={`By property · ${period.label}`} pad={false}>
           <Table compact head={['Property', 'Nights', 'Occupancy', 'Revenue']}>
             {report.rows.map((r) => (
               <tr key={r.slug}>
