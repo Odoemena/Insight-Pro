@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: Props) {
     <div className="flex min-h-dvh items-center justify-center bg-surface px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-coral font-display text-lg font-extrabold text-ink">{site.name.slice(0, 1)}</span>
+          <img src="/brand/mark-gold.webp" alt="" width={40} height={40} className="h-10 w-10" />
           <span className="font-display text-xl font-extrabold text-ink">{site.name} admin</span>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">

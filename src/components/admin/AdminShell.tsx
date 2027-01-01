@@ -81,7 +81,7 @@ export function AdminShell({ children, counts, siteName }: { children: ReactNode
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center justify-between px-5">
         <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-coral font-display text-sm font-extrabold text-ink">{siteName.slice(0, 1)}</span>
+          <img src="/brand/mark-gold.webp" alt="" width={32} height={32} className="h-8 w-8" />
           <span className="leading-tight">
             <span className="block font-display text-[15px] font-extrabold text-white">{siteName}</span>
             <span className="block text-[11px] font-semibold tracking-widest text-white/50 uppercase">Admin</span>

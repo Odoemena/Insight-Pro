@@ -54,24 +54,30 @@
 }
 
 /* The admin keeps its own working colours and font */
+/*
+ * The admin uses the website's palette. Its "accent" (active menu item, highlight cards, badges)
+ * is the site's gold with navy text; its dark surfaces and buttons are the brand navy.
+ */
 [data-admin] {
-  --color-coral: #d8391d;
-  --color-coral-hover: #c13217;
-  --color-coral-tint: #ffebe5;
-  --color-ink: #1f1a17;
-  --color-ink-soft: #3a332e;
-  --color-gold: #f5a524;
-  --color-page: #fffaf5;
-  --color-cream: #fff3e8;
-  --color-surface: #fff3e8;
-  --color-line: #f0e4d8;
-  --color-line-strong: #ddcdbd;
-  --color-text: #4a423c;
-  --color-muted: #766b63;
-  --color-ok: #17803d;
-  --color-ok-tint: #e7f6ec;
-  --color-danger: #c62a1a;
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --color-coral: #c39a55;
+  --color-coral-hover: #b0873f;
+  --color-coral-tint: #f3e8d3;
+  --color-ink: #14213d;
+  --color-ink-soft: #24304a;
+  --color-page: #f8f4ed;
+  --color-cream: #f1eadf;
+  --color-surface: #f1eadf;
+  --color-line: #e5dccd;
+  --color-line-strong: #cdbfa8;
+  --color-text: #414755;
+  --color-muted: #676c78;
+  --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+/* Admin headings and big figures in the serif, at a weight that stays crisp at small sizes */
+[data-admin] :is(h1, h2, h3, .font-display) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /*
