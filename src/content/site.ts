@@ -1,7 +1,7 @@
 import type { NavLink } from '../types'
 
 /*
- * Business details. TODO (from InsightPro): confirm the email, and add a phone/WhatsApp
+ * Business details. TODO (from InsightPro): add a phone/WhatsApp
  * number and social links; anything left empty is simply not shown.
  */
 export const site = {
@@ -10,7 +10,7 @@ export const site = {
   tagline: 'Stays in the heart of Birmingham',
   description:
     'Stylish serviced apartments in Birmingham’s Jewellery Quarter, minutes from the city centre and Utilita Arena. Book direct for the best rate, with no platform fees.',
-  email: 'hello@insightpro.co.uk',
+  email: 'info@insightproproperties.com',
   phone: '',
   /** International format without + (e.g. 447700900123), for wa.me links */
   whatsapp: '',

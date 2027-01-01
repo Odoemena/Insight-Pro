@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Syne } from 'next/font/google'
+import { Inter, JetBrains_Mono, Syne } from 'next/font/google'
 import '../app.css'
-import { Footer } from '../components/layout/Footer'
-import { SiteChrome } from '../components/layout/SiteChrome'
 import { site } from '../content/site'
 
 const display = Syne({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-syne', display: 'swap' })
+// Small labels on the public site
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono-face', display: 'swap' })
 const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
 
 export const metadata: Metadata = {
@@ -29,10 +29,9 @@ export const viewport: Viewport = { themeColor: '#ffffff' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en-GB" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
-        <SiteChrome>{children}</SiteChrome>
-        <Footer />
+        {children}
       </body>
     </html>
   )

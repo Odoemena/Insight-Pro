@@ -23,14 +23,39 @@
   --color-line: #e8e8e4;
   --color-line-strong: #d4d4cf;
   --color-text: #3f3f46;
-  --color-muted: #71717a;
+  --color-muted: #6b6b73;
   --color-ok: #15803d;
   --color-ok-tint: #e8f6ec;
   --color-danger: #c62a1a;
 
+  /* The home page's night sections */
+  --color-night: #0a0a0c;
+  --color-night-soft: #16161b;
+  --color-bone: #f4f1ea;
+
   --font-display: var(--font-syne), system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* Small "typewriter" labels */
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-marquee-reverse: marquee 44s linear infinite reverse;
+  --animate-rise: rise 0.9s var(--ease-soft) both;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.6); }
+    50% { box-shadow: 0 0 0 6px rgb(34 197 94 / 0); }
+  }
 }
 
 @layer base {
@@ -68,14 +93,26 @@
     @apply bg-amber text-ink;
   }
 
+  /* Amber ring with a thin black inner ring: clear on white pages and on the black sections */
   :focus-visible {
-    outline: 2px solid var(--color-amber);
+    outline: 3px solid var(--color-amber);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
     border-radius: 8px;
   }
 }
 
 @layer components {
+  /* Small uppercase monospace labels, e.g. above section headings */
+  .tag {
+    @apply font-mono text-[0.7rem] font-medium tracking-[0.18em] uppercase;
+  }
+  /* Outlined display letters */
+  .text-outline {
+    -webkit-text-stroke: 1.5px currentColor;
+    -webkit-text-fill-color: transparent;
+  }
+
   .skip-link {
     @apply sr-only;
   }
