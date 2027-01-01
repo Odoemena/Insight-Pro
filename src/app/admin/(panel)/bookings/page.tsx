@@ -1,3 +1,4 @@
+import { AutoSubmitSelect } from '../../../../components/admin/AutoSubmitSelect'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Download, Plus, Search } from 'lucide-react'
@@ -58,14 +59,14 @@ export default async function BookingsPage({ searchParams }: Props) {
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
           <input name="q" defaultValue={q} placeholder="Search by name, email, phone or reference" className={`${inputClass} pl-10`} />
         </div>
-        <select name="stay" defaultValue={stay} className={`${inputClass} w-auto pr-8`} aria-label="Property">
+        <AutoSubmitSelect name="stay" defaultValue={stay} className={`${inputClass} w-auto pr-8`} aria-label="Property">
           <option value="">All properties</option>
           {db.stays.map((s) => (
             <option key={s.slug} value={s.slug}>
               {s.name}
             </option>
           ))}
-        </select>
+        </AutoSubmitSelect>
         <button type="submit" className={btn('primary')}>
           Search
         </button>
