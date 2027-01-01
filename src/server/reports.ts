@@ -62,3 +62,39 @@ export function todayLists(db: Db, today: ISODate) {
 }
 
 export const percent = (n: number) => `${Math.round(n * 100)}%`
+
+/* ---------- Periods for the dashboard's month and year picker ---------- */
+
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** The first year the dashboard offers: when the business started taking direct bookings */
+export const FIRST_YEAR = 2026
+
+/** A calendar month (0 = January) or, with `month` null, the whole year */
+export function periodBounds(year: number, month: number | null) {
+  const start = new Date(year, month ?? 0, 1)
+  const end = month === null ? new Date(year + 1, 0, 1) : new Date(year, month + 1, 1)
+  return { from: toISO(start), to: toISO(end), label: month === null ? String(year) : `${MONTH_NAMES[month]} ${year}` }
+}
+
+/** The period before: last month, or last year */
+export function previousPeriod(year: number, month: number | null): [number, number | null] {
+  if (month === null) return [year - 1, null]
+  return month === 0 ? [year - 1, 11] : [year, month - 1]
+}
+
+/** Years to offer, newest first: from FIRST_YEAR (or the earliest booking) to this year (or the latest booking) */
+export function reportYears(db: Db) {
+  const years = db.bookings.filter(isLive).map((b) => Number(b.checkIn.slice(0, 4)))
+  const last = Math.max(new Date().getFullYear(), ...years)
+  const first = Math.min(FIRST_YEAR, ...years)
+  return Array.from({ length: last - first + 1 }, (_, i) => last - i)
+}
+
+/** Each month of a year: nights, occupancy and revenue */
+export function monthlyBreakdown(db: Db, year: number) {
+  return MONTH_NAMES.map((name, month) => {
+    const p = periodBounds(year, month)
+    const r = periodReport(db, p.from, p.to)
+    return { month, name, nights: r.nights, occupancy: r.occupancy, revenue: r.revenue }
+  })
+}
