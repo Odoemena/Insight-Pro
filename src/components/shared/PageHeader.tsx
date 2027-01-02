@@ -22,7 +22,7 @@ export function PageHeader({
           <span aria-hidden="true" className="h-2 w-2 bg-amber" />
           {eyebrow}
         </p>
-        <h1 className="mt-5 max-w-4xl text-[8vw] leading-[0.95] font-extrabold text-white uppercase [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl">{title}</h1>
+        <h1 className="mt-5 max-w-4xl text-[7vw] leading-[0.95] font-extrabold text-white uppercase [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl">{title}</h1>
         {intro && <p className="mt-5 max-w-2xl text-lg text-white/65">{intro}</p>}
         {children}
       </Container>
