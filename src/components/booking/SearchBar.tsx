@@ -43,6 +43,20 @@ export function SearchBar({ initial, onSearch, size = 'compact' }: Props) {
     else router.push(`/stays${searchString(q)}`)
   }
 
+  /** On the results page (`onSearch`) the list updates as soon as the dates change, with no need to press Find a stay */
+  const changeRange = (r: Range) => {
+    setRange(r)
+    const changed = r.checkIn !== range.checkIn || r.checkOut !== range.checkOut
+    if (onSearch && changed && r.checkIn && r.checkOut) onSearch({ checkIn: r.checkIn, checkOut: r.checkOut, guests })
+  }
+  /** A new check-in that the old check-out no longer suits goes straight on to picking the check-out */
+  const picked = (field: 'checkIn' | 'checkOut', r: Range) => (field === 'checkIn' && !r.checkOut ? setOpen('checkOut') : close())
+  /** Guests apply when the panel closes, so the list does not jump on every + and − */
+  const closeGuests = () => {
+    setOpen(null)
+    if (onSearch && guests !== (initial?.guests ?? 2)) onSearch({ checkIn: range.checkIn, checkOut: range.checkOut, guests })
+  }
+
   const hero = size === 'hero'
   // Home page: the whole field is clickable, but the highlight is a small pill around the label and date
   const segment = (on: boolean) =>
@@ -87,7 +101,7 @@ export function SearchBar({ initial, onSearch, size = 'compact' }: Props) {
           above={hero}
           className="w-[360px] max-w-[calc(100vw-2.5rem)]"
         >
-          <DateRangeCalendar key={dateField ?? ''} value={range} onChange={setRange} months={1} field={dateField === 'checkOut' ? 'checkOut' : 'checkIn'} onPicked={close} onDone={close} />
+          <DateRangeCalendar key={dateField ?? ''} value={range} onChange={changeRange} months={1} field={dateField === 'checkOut' ? 'checkOut' : 'checkIn'} onPicked={picked} onDone={close} />
         </Popover>
       </div>
 
@@ -101,7 +115,7 @@ export function SearchBar({ initial, onSearch, size = 'compact' }: Props) {
             </span>
           </span>
         </button>
-        <Popover open={open === 'guests'} onClose={close} anchor={guestsRef} title="Guests" align="right" above={hero} className="w-[340px]">
+        <Popover open={open === 'guests'} onClose={closeGuests} anchor={guestsRef} title="Guests" align="right" above={hero} className="w-[340px]">
           <GuestStepper value={guests} onChange={setGuests} max={MAX_GUESTS} />
           <p className="mt-3 text-sm text-muted">Our apartments sleep up to {MAX_GUESTS}.</p>
           <button type="button" onClick={submit} className="mt-5 h-12 w-full rounded-full bg-coral font-bold text-white hover:bg-coral-hover">
