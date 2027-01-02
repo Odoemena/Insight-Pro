@@ -80,7 +80,7 @@ export function StaysExplorer({ stays, initial }: Props) {
         <div className={`min-w-0 ${showMap ? 'hidden lg:block' : ''}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-xl font-extrabold sm:text-2xl" aria-live="polite">
-              {dated ? `${available} of ${results.length} apartments available` : `${results.length} apartments`}
+              {dated ? (available === 0 ? 'No apartments available' : `${available} ${available === 1 ? 'apartment' : 'apartments'} available`) : 'Our apartments'}
               <span className="block text-sm font-medium text-muted sm:inline sm:pl-2">
                 {dated ? `${formatRange(query.checkIn!, query.checkOut!)} · ${query.guests} guests` : `Jewellery Quarter, Birmingham · ${query.guests} guests`}
               </span>

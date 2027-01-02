@@ -27,7 +27,6 @@ function Tag({ children, light = false }: { children: React.ReactNode; light?: b
 }
 
 const bedrooms = (s: Stay) => `${s.bedrooms} ${s.bedrooms === 1 ? 'bedroom' : 'bedrooms'} · sleeps ${s.guests}`
-const numberWord = (n: number) => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] ?? String(n)
 
 export default async function Home() {
   const [stays, settings] = await Promise.all([getStays(), getSettings()])
@@ -85,7 +84,7 @@ export default async function Home() {
           <div className="min-w-0">
             <p className="tag inline-flex animate-rise items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-white/80">
               <span aria-hidden="true" className="h-2 w-2 animate-glow rounded-full bg-green-500" />
-              {freeTonight > 0 ? `${freeTonight} of ${stays.length} apartments free tonight` : `${site.area}, ${site.city}`}
+              {freeTonight > 1 ? 'Apartments free tonight' : freeTonight === 1 ? 'An apartment free tonight' : `${site.area}, ${site.city}`}
             </p>
             <h1 className="mt-7 animate-rise text-[10vw] leading-[0.9] font-extrabold text-white uppercase [animation-delay:100ms] lg:text-[3.8rem] xl:text-[4.8rem]">
               Stay
@@ -93,7 +92,7 @@ export default async function Home() {
               <RotatingWord words={['central.', 'stylish.', 'a while.', 'direct.']} className="text-amber" />
             </h1>
             <p className="mt-7 max-w-lg animate-rise text-lg leading-relaxed text-white/70 [animation-delay:200ms]">
-              {stays.length > 1 ? `${numberWord(stays.length)} serviced apartments` : 'Serviced apartments'} in Birmingham’s {site.area}. Free parking, self
+              Serviced apartments in Birmingham’s {site.area}. Free parking, self
               check-in and not a penny in booking fees.
             </p>
             <div className="relative z-20 mt-9 animate-rise [animation-delay:300ms]">
@@ -142,7 +141,7 @@ export default async function Home() {
             <div>
               <Tag light>The apartments</Tag>
               <h2 className="mt-5 text-[7vw] leading-[0.95] font-extrabold text-white uppercase sm:text-4xl lg:text-[3.5rem]">
-                {stays.length > 1 ? `${numberWord(stays.length)} addresses.` : 'One address.'}
+                Our addresses.
                 <br />
                 <span className="text-amber">Pick yours.</span>
               </h2>
