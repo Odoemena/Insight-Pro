@@ -23,11 +23,11 @@ const heroPhoto = {
 /** The magazine layout of the apartments: wide, narrow, narrow, wide */
 const tileLayout = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7']
 
-/** Small uppercase label with a gold rule, above each section's heading */
+/** Small uppercase label with the gold logo mark, above each section's heading */
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <p className={`eyebrow flex items-center gap-3 ${light ? 'text-brass-light' : 'text-brass'}`}>
-      <span aria-hidden="true" className="h-px w-10 bg-current" />
+    <p className={`eyebrow flex items-center gap-2.5 ${light ? 'text-brass-light' : 'text-brass'}`}>
+      <img src="/brand/mark-gold.webp" alt="" aria-hidden="true" width={16} height={16} className="h-4 w-4 shrink-0" />
       {children}
     </p>
   )

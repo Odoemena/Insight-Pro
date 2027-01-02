@@ -13,8 +13,8 @@ export function PageHeader({ title, intro, eyebrow, children }: { title: string;
       />
       <span aria-hidden="true" className="pointer-events-none absolute -top-24 right-12 h-[22rem] w-[22rem] rounded-full border border-brass-light/10" />
       <Container className="relative py-16 sm:py-24">
-        <p className="eyebrow flex items-center gap-3 text-brass-light">
-          <span aria-hidden="true" className="h-px w-10 bg-current" />
+        <p className="eyebrow flex items-center gap-2.5 text-brass-light">
+          <img src="/brand/mark-gold.webp" alt="" aria-hidden="true" width={16} height={16} className="h-4 w-4 shrink-0" />
           {eyebrow ?? `${site.name} · ${site.area}`}
         </p>
         <h1 className="mt-5 max-w-4xl text-5xl leading-[1.02] !text-white sm:text-7xl">{title}</h1>
