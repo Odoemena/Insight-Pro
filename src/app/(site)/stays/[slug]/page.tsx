@@ -54,7 +54,7 @@ export default async function StayPage({ params, searchParams }: Props) {
   const policy = policyOf(stay)
 
   const facts = [
-    { icon: Users, label: `${stay.guests} guests` },
+    { icon: Users, label: `Up to ${stay.guests} guests` },
     { icon: DoorOpen, label: `${stay.bedrooms} ${stay.bedrooms === 1 ? 'bedroom' : 'bedrooms'}` },
     { icon: BedDouble, label: `${stay.beds} beds` },
     { icon: Bath, label: `${stay.bathrooms} bathroom` },
