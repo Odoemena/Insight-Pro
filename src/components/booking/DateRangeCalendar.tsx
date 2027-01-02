@@ -71,6 +71,13 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, f
       return onPicked?.('checkIn', next)
     }
     if (choosingCheckOut && canCheckOut(d)) return onChange({ checkIn, checkOut: d })
+    // Dates already chosen (often carried over from the search): a tap adjusts them, it does not start over
+    if (checkIn && checkOut) {
+      if (d === checkIn || d === checkOut) return
+      const fitsAsCheckOut = d > checkIn && daysBetween(checkIn, d) >= minNights && (!stay || lastCheckOut(stay, checkIn) >= d)
+      if (fitsAsCheckOut) return onChange({ checkIn, checkOut: d })
+      if (d < checkIn && canCheckIn(d)) return onChange({ checkIn: d, checkOut: keepsCheckOut(d) ? checkOut : undefined })
+    }
     if (canCheckIn(d)) onChange({ checkIn: d, checkOut: undefined })
   }
 
@@ -91,9 +98,16 @@ export function DateRangeCalendar({ value, onChange, stay, months = 2, onDone, f
 
   return (
     <div className={className}>
-      <p className="mb-3 text-sm font-bold text-ink" aria-live="polite">
-        {prompt}
-      </p>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <p className="text-sm font-bold text-ink" aria-live="polite">
+          {prompt}
+        </p>
+        {!mode && (checkIn || checkOut) && (
+          <button type="button" onClick={() => onChange({})} className="shrink-0 text-sm font-semibold text-ink underline underline-offset-4 hover:text-muted">
+            Clear dates
+          </button>
+        )}
+      </div>
       <div className="relative">
         <button
           type="button"
