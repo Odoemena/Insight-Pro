@@ -46,7 +46,7 @@ export default async function ConfirmedPage({ params, searchParams }: Props) {
               </p>
               <dl className="mt-6 space-y-2 rounded-xl bg-surface px-5 py-4 text-left text-sm">
                 <Row label="Apartment" value={stay?.name ?? booking.staySlug} />
-                <Row label="Dates" value={`${formatDate(booking.checkIn, 'medium')} – ${formatDate(booking.checkOut, 'medium')}`} />
+                <Row label="Dates" value={`${keepTogether(formatDate(booking.checkIn, 'full'))} – ${keepTogether(formatDate(booking.checkOut, 'full'))}`} />
                 <Row label="Paid today" value={formatMoney(booking.paid)} />
                 {balanceOf(booking) > 0 && <Row label="Balance" value={formatMoney(balanceOf(booking))} />}
               </dl>
@@ -152,11 +152,14 @@ function NextSteps({ booking, stay }: { booking: NonNullable<Awaited<ReturnType<
   )
 }
 
+/** Non-breaking spaces, so a date such as "Sun 3 Jan 2027" never splits across two lines */
+const keepTogether = (text: string) => text.replace(/ /g, '\u00a0')
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted">{label}</dt>
-      <dd className="font-semibold text-ink">{value}</dd>
+      <dd className="text-right font-semibold text-ink">{value}</dd>
     </div>
   )
 }

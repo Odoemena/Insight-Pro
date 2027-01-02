@@ -41,8 +41,12 @@ const formatters = {
   month: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }),
 }
 
-/** "14 Nov", "Fri 14 Nov", "Friday 14 November 2026" */
-export const formatDate = (iso: ISODate, style: 'short' | 'medium' | 'long' = 'short') => formatters[style].format(fromISO(iso))
+/** "14 Nov", "Fri 14 Nov", "Fri 14 Nov 2026", "Friday 14 November 2026" */
+export const formatDate = (iso: ISODate, style: 'short' | 'medium' | 'full' | 'long' = 'short') => {
+  const d = fromISO(iso)
+  // Built from the medium style, because adding the year to it makes Intl put in commas ("Fri, 14 Nov 2026")
+  return style === 'full' ? `${formatters.medium.format(d)} ${d.getFullYear()}` : formatters[style].format(d)
+}
 
 export const formatMonth = (d: Date) => formatters.month.format(d)
 
