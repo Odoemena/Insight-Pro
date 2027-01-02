@@ -82,8 +82,7 @@ export default async function Home() {
                 <span className="block text-brass-light italic">at your own pace.</span>
               </h1>
               <p className="mt-6 max-w-xl animate-rise text-lg leading-relaxed text-white/85 [animation-delay:240ms] sm:text-xl">
-                Serviced apartments minutes from Birmingham city centre. Free parking, self
-                check-in and no booking fees when you book direct.
+                Serviced Apartments Minutes From Birmingham City Centre
               </p>
             </div>
 
