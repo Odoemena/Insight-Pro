@@ -35,8 +35,8 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
       <div
         className={`mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 rounded-full border pr-2 pl-5 transition-[background-color,border-color,box-shadow] duration-500 sm:pl-6 ${
           dark
-            ? 'border-white/15 bg-white/[0.06] backdrop-blur-xl'
-            : 'border-line bg-white/90 shadow-[0_18px_40px_-24px_rgb(10_10_12/0.45)] backdrop-blur-xl'
+            ? 'border-white/15 bg-white/[0.06] md:backdrop-blur-xl'
+            : 'border-line bg-white/95 shadow-[0_18px_40px_-24px_rgb(10_10_12/0.45)] md:bg-white/90 md:backdrop-blur-xl'
         }`}
       >
         <Logo tone={dark ? 'light' : 'dark'} />

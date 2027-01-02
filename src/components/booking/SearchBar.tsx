@@ -57,7 +57,7 @@ export function SearchBar({ initial, onSearch, size = 'compact' }: Props) {
   return (
     <div
       className={`grid gap-2 p-2 sm:grid-cols-[1fr_1fr_0.8fr_auto] ${
-        hero ? 'rounded-[32px] border border-white/15 bg-white/[0.07] backdrop-blur-2xl sm:rounded-full' : 'rounded-[28px] bg-surface'
+        hero ? 'rounded-[32px] border border-white/15 bg-white/[0.07] sm:rounded-full md:backdrop-blur-2xl' : 'rounded-[28px] bg-surface'
       }`}
     >
       <div ref={datesRef} className="relative grid grid-cols-2 gap-2 sm:col-span-2">

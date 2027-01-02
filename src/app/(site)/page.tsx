@@ -8,6 +8,7 @@ import { RotatingWord } from '../../components/home/RotatingWord'
 import { ScrollGallery, type GalleryShot } from '../../components/home/ScrollGallery'
 import { LazyStayMap } from '../../components/stays/LazyStayMap'
 import { Container } from '../../components/ui/Container'
+import { OnScreen } from '../../components/ui/OnScreen'
 import { Reveal } from '../../components/ui/Reveal'
 import { faqs } from '../../content/pages'
 import { nearby, site } from '../../content/site'
@@ -75,8 +76,8 @@ export default async function Home() {
       <section className="relative z-10 -mt-[76px] overflow-x-clip bg-night text-white">
         {/* Soft amber glows and a dot grid (clipped here, so the calendar can still open past the hero) */}
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-amber/20 blur-[140px]" />
-          <div className="absolute right-[-10rem] bottom-[-12rem] h-[30rem] w-[30rem] rounded-full bg-amber/10 blur-[120px]" />
+          <div className="absolute -top-64 -left-64 h-[52rem] w-[52rem] bg-[radial-gradient(closest-side,rgb(255_178_30/0.2),transparent)]" />
+          <div className="absolute right-[-17rem] bottom-[-19rem] h-[44rem] w-[44rem] bg-[radial-gradient(closest-side,rgb(255_178_30/0.1),transparent)]" />
           <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.06)_1px,transparent_1px)] [background-size:28px_28px]" />
         </div>
 
@@ -120,7 +121,7 @@ export default async function Home() {
 
       {/* ---------- Giant words running past ---------- */}
       <div className="overflow-hidden border-y border-white/10 bg-night py-5 text-white" aria-hidden="true">
-        <div className="flex w-max animate-marquee font-display text-4xl font-extrabold whitespace-nowrap uppercase sm:text-6xl">
+        <OnScreen className="flex w-max font-display text-4xl font-extrabold whitespace-nowrap uppercase sm:text-6xl" activeClassName="animate-marquee">
           {[0, 1].map((copy) => (
             <div key={copy} className="flex items-center">
               {[site.area, 'Free parking', 'Self check-in', 'No booking fees'].map((t, i) => (
@@ -131,7 +132,7 @@ export default async function Home() {
               ))}
             </div>
           ))}
-        </div>
+        </OnScreen>
       </div>
 
       {/* ---------- The apartments, as a big list ---------- */}
@@ -300,19 +301,21 @@ export default async function Home() {
             </Reveal>
           </Container>
           {rated.length > 0 && (
-            <div className="mt-16 flex w-max animate-marquee-reverse" aria-hidden="true">
-              {[0, 1].map((copy) => (
-                <div key={copy} className="flex gap-4 pr-4">
-                  {[...rated, ...rated, ...rated].map((s, i) => (
-                    <span
-                      key={`${s.slug}-${i}`}
-                      className="inline-flex items-center gap-3 rounded-full bg-ink px-6 py-3 font-display text-lg font-bold whitespace-nowrap text-white uppercase"
-                    >
-                      {s.name} <span className="text-amber">★ {s.rating!.score.toFixed(1)}</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
+            <div aria-hidden="true">
+              <OnScreen className="mt-16 flex w-max" activeClassName="animate-marquee-reverse">
+                {[0, 1].map((copy) => (
+                  <div key={copy} className="flex gap-4 pr-4">
+                    {[...rated, ...rated, ...rated].map((s, i) => (
+                      <span
+                        key={`${s.slug}-${i}`}
+                        className="inline-flex items-center gap-3 rounded-full bg-ink px-6 py-3 font-display text-lg font-bold whitespace-nowrap text-white uppercase"
+                      >
+                        {s.name} <span className="text-amber">★ {s.rating!.score.toFixed(1)}</span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </OnScreen>
             </div>
           )}
         </section>
