@@ -39,7 +39,7 @@ export function StayCard({ stay, query, layout = 'grid', active, onHover, eager 
   const bookable = issue ? longer : dated
   /** Nothing can be booked from the guest's check-in */
   const problem = !!dated && !bookable
-  const issueLabel = issue?.kind === 'min-nights' ? `Minimum stay ${issue.minNights} nights` : issue?.kind === 'booked' ? 'Booked for your dates' : 'Not available for your dates'
+  const issueLabel = issue?.kind === 'min-nights' ? `Minimum stay ${issue.minNights} nights` : 'Unavailable on your selected dates'
   const issueColour = issue?.kind === 'min-nights' ? 'text-ink' : 'text-danger'
   const price = bookable ? quote(stay, bookable.checkIn, bookable.checkOut) : null
   const freeUntil = bookable ? freeCancellationUntil(bookable.checkIn, stay) : null
