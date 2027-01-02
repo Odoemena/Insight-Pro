@@ -82,7 +82,7 @@ export default async function Home() {
                 <span className="block text-brass-light italic">at your own pace.</span>
               </h1>
               <p className="mt-6 max-w-xl animate-rise text-lg leading-relaxed text-white/85 [animation-delay:240ms] sm:text-xl">
-                {stays.length > 1 ? `${stays.length} serviced apartments` : 'Serviced apartments'} minutes from Birmingham city centre. Free parking, self
+                Serviced apartments minutes from Birmingham city centre. Free parking, self
                 check-in and no booking fees when you book direct.
               </p>
             </div>
@@ -140,7 +140,7 @@ export default async function Home() {
             <div>
               <Eyebrow>Where you’ll stay</Eyebrow>
               <h2 className="mt-5 text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">
-                {stays.length > 1 ? `${numberWord(stays.length)} apartments.` : 'Your apartment.'}
+                Our apartments.
                 <span className="block text-brass italic">One address worth keeping.</span>
               </h2>
             </div>
@@ -404,4 +404,3 @@ function ApartmentTile({ stay, eager }: { stay: Stay; eager?: boolean }) {
   )
 }
 
-const numberWord = (n: number) => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] ?? String(n)
