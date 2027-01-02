@@ -330,14 +330,14 @@ export async function sendCancellationEmail(db: Db, b: Booking, refund: { amount
     html: layout(
       'Your booking is cancelled',
       p(`Hello ${esc(b.guest.firstName)}, your booking at ${esc(stayName)} has been cancelled.`) +
-        rows([['Booking reference', b.ref], ['Dates', `${formatDate(b.checkIn, 'medium')} – ${formatDate(b.checkOut, 'medium')}`], ['Refund', formatMoney(refund.amount)]]) +
+        rows([['Booking reference', b.ref], ['Dates', `${formatDate(b.checkIn, 'full')} – ${formatDate(b.checkOut, 'full')}`], ['Refund', formatMoney(refund.amount)]]) +
         p(refundLine) +
         p('If you didn’t expect this, or have any questions, just reply to this email. We’d love to host you another time.'),
     ),
     text: text([
       'Your booking is cancelled',
       '',
-      `${stayName} · ${b.ref} · ${formatDate(b.checkIn, 'medium')} – ${formatDate(b.checkOut, 'medium')}`,
+      `${stayName} · ${b.ref} · ${formatDate(b.checkIn, 'full')} – ${formatDate(b.checkOut, 'full')}`,
       refundLine.replace(/<\/?b>/g, ''),
       '',
       'Questions? Just reply to this email.',
